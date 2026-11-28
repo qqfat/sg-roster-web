@@ -17,8 +17,10 @@ or plan your own teams and send the link.
 
 On the page you can:
 
-- Browse heroes and tactics, filtered by faction, quality and tactic type.
-- Plan teams: five teams, three heroes each with two tactics, plus a formation. "Copy team link" shares them.
+- Browse heroes and tactics, filtered by faction, quality and tactic type. Click one to see its attributes (base and growth
+  per level) and tactic effects, calculated like the game does, with adjustable level and stars.
+- Plan teams: five teams, three heroes each with two tactics, plus a formation. Drag heroes or tactics to swap them.
+  "Copy team link" and "Copy as text" share only the teams, not your own hero and tactic list.
 - "Set as mine" remembers your own code; other people's teams then mark the heroes and tactics you don't have.
 
 The page is available in Traditional Chinese, Simplified Chinese, English and Vietnamese, picked from your

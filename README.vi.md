@@ -15,8 +15,10 @@ cho bạn bè. Dán vào trang web để xem người khác có gì, xếp độ
 
 Trên trang web có thể:
 
-- Xem tướng, chiến pháp; lọc theo phe, phẩm chất, loại chiến pháp.
-- Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình; bấm "Sao chép liên kết đội hình" để chia sẻ.
+- Xem tướng, chiến pháp; lọc theo phe, phẩm chất, loại chiến pháp. Bấm vào để xem thuộc tính (ban đầu, tăng mỗi cấp)
+  và hiệu quả chiến pháp, tính như trong trò chơi, chỉnh được cấp và sao.
+- Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình; kéo tướng hoặc chiến pháp để đổi chỗ.
+  "Sao chép liên kết đội hình" và "Sao chép dạng chữ" chỉ chia sẻ đội hình, không kèm danh sách của bạn.
 - Bấm "Đặt là của tôi" để lưu mã của mình; khi xem đội hình người khác sẽ đánh dấu tướng, chiến pháp bạn chưa có.
 
 Trang có tiếng Trung phồn thể, giản thể, tiếng Anh và tiếng Việt, tự chọn theo ngôn ngữ trình duyệt; đổi ở góc trên bên phải.

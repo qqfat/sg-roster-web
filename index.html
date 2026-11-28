@@ -80,7 +80,8 @@ select, input[type=text], input[type=search] { font: inherit; background: var(--
 .pos { font-size: 11px; color: var(--muted); text-align: center; }
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .slot { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.slot .tile { cursor: pointer; }
+.slot .tile { cursor: pointer; user-select: none; -webkit-user-select: none; }
+.slot .tile img { -webkit-user-drag: none; }
 .slot .pick { aspect-ratio: 150 / 220; border: 2px dashed var(--line); border-radius: var(--radius); display: grid;
   place-items: center; color: var(--muted); cursor: pointer; font-size: 13px; background: transparent; }
 .tac-btn { display: block; width: 100%; text-align: left; border-radius: 6px; padding: 3px 6px; font-size: 12px;
@@ -99,6 +100,42 @@ dialog .grid { max-height: 62vh; overflow: auto; padding-right: 4px; }
 dialog .tile { cursor: pointer; }
 dialog .tile:hover { outline: 2px solid var(--gold); }
 .foot { color: var(--muted); font-size: 12px; margin-top: 24px; }
+/* 詳細資料 */
+.tile .ib { position: absolute; right: 4px; bottom: 52px; width: 22px; height: 22px; border-radius: 50%; padding: 0;
+  background: rgba(0,0,0,.6); color: #fff; border: 1px solid rgba(255,255,255,.5); font: 600 12px/20px serif; text-align: center; }
+#detail { width: min(640px, calc(100vw - 24px)); }
+.dt-head { display: flex; gap: 12px; align-items: flex-start; }
+.dt-head img { width: 96px; border-radius: 8px; border: 2px solid var(--line); }
+.dt-head .q4 { border-color: var(--orange); } .dt-head .q3 { border-color: var(--purple); }
+.dt-head h2 { margin: 0 0 4px; font-size: 20px; }
+.dt-sub { color: var(--muted); font-size: 13px; }
+.attrs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; }
+.attr { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px; text-align: center; font-size: 13px; }
+.attr b { display: block; font-size: 16px; }
+.attr.main { border-color: var(--gold); }
+.attr small { color: var(--muted); }
+.skill { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 10px; }
+.skill h3 { margin: 0 0 4px; font-size: 16px; }
+.skill .desc { line-height: 1.7; margin-top: 6px; }
+.desc .num { color: var(--gold); font-weight: 600; }
+.desc .dim { color: var(--muted); }
+.desc .hl { color: var(--orange); }
+.desc .st { color: var(--gold); text-decoration: underline dotted; cursor: help; }
+.ctrl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; margin-top: 6px; }
+.ctrl input[type=range] { width: 140px; }
+.ctrl .stars-pick button { padding: 2px 8px; border-radius: 6px; }
+.ctrl .stars-pick button[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); }
+/* 拖曳 */
+.grip { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; border-radius: 4px; background: rgba(0,0,0,.55);
+  color: #fff; font-size: 14px; line-height: 22px; text-align: center; touch-action: none; cursor: grab; }
+.tac-row { display: flex; gap: 3px; }
+.tac-row .tac-btn { flex: 1; min-width: 0; }
+.tac-row .tib { flex: none; width: 22px; padding: 0; border-radius: 6px; font: 600 12px serif; }
+.tac-row .tgrip { flex: none; width: 18px; padding: 0; border-radius: 6px; touch-action: none; cursor: grab; color: var(--muted); }
+.drag-ghost { position: fixed; pointer-events: none; z-index: 1000; opacity: .85; transform: translate(-50%, -50%) scale(.9);
+  box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+.drop-ok { outline: 3px solid var(--gold) !important; outline-offset: 1px; }
+.dragging { opacity: .35; }
 details.help { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin: 10px 0; }
 details.help summary { cursor: pointer; font-weight: 600; }
 details.help ol { margin: 8px 0 4px; padding-left: 22px; }
@@ -159,7 +196,8 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
     <div class="panel">
       <div class="row">
         <input type="text" id="teamTitle" data-i18n-ph="teamTitlePh" style="flex:1">
-        <button class="primary" id="copyTeams" data-i18n="copyTeams"></button>
+        <button class="primary" id="copyTeams" data-i18n="copyTeams" data-i18n-title="teamsOnlyNote"></button>
+        <button id="copyTeamsText" data-i18n="copyTeamsText" data-i18n-title="teamsOnlyNote"></button>
         <button id="clearTeams" data-i18n="clear"></button>
       </div>
       <p class="legend" id="teamLegend"></p>
@@ -169,6 +207,11 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 
   <p class="foot" data-i18n="foot"></p>
 </main>
+
+<dialog id="detail">
+  <div id="detailBody"></div>
+  <div class="row" style="justify-content:flex-end; margin-top:10px"><button id="detailClose" data-i18n="close"></button></div>
+</dialog>
 
 <dialog id="picker">
   <div class="row">
@@ -190,6 +233,22 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 const LANGS = [['zh-Hant', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English'], ['vi', 'Tiếng Việt']];
 const I18N = {
   'zh-Hant': {
+    copyTeams: "複製編隊連結",
+    copyTeamsText: "複製文字版",
+    copiedText: "已複製編隊文字和連結。",
+    teamsOnlyNote: "分享出去的只有編隊（陣型、武將、戰法），不含你的武將戰法清單",
+    dragHint: "拖曳武將（卡片右上角 ⠿）或戰法可以交換位置。",
+    info: "詳細資料",
+    attrTitle: "屬性（初始值，每級成長）",
+    ownSkill: "自帶戰法",
+    level: "等級",
+    starsLbl: "星級",
+    castRate: "發動率",
+    mainAbility: "主推",
+    ownedAs: "擁有：Lv.{l}，{s} 星",
+    notOwned: "沒有擁有",
+    teamsTextTitle: "編隊",
+    previewNote: "數值依等級、星級計算，可調整下方的等級和星級。",
     helpTitle: "怎麼取得分享字串？",
     download: "下載匯出工具（Windows）",
     steps: ["模擬器（MuMu、雷電、BlueStacks…）的設定裡打開 <b>ADB 連線</b>，解析度設成 <b>1600×900 橫向</b>。", "遊戲停在<b>大地圖</b>（或城內），關掉所有視窗。遊戲語言簡中、英文都可以。", "執行 <code>sg-roster-export.exe</code>。它會自己打開武將列表、編隊、戰法列表看一遍，約 20 秒，這段時間不要碰模擬器；出現「可以操作了」就能用了。", "跑完會印出分享字串（<code>SG2…</code>）並複製到剪貼簿，貼到上面的框按「載入」，或直接傳給朋友。"],
@@ -205,7 +264,7 @@ const I18N = {
     noHeroes: '沒有符合的武將', noTactics: '沒有符合的戰法', noMatch: '沒有符合的項目',
     viewing: '正在看：', mineWord: '我的', othersWord: '別人的', counts: '武將 {h} 名、戰法 {t} 個',
     nothingLoaded: '還沒載入武將戰法字串，下面列出全部武將、戰法。', mineCounts: '我的：武將 {h}、戰法 {t}',
-    teamTitlePh: '配隊標題（例如：開荒陣容）', copyTeams: '複製配隊連結', clear: '清空',
+    teamTitlePh: '配隊標題（例如：開荒陣容）', clear: '清空',
     legendMine: '紅底 = 我沒有；紅框 = 重複使用（同一名武將、同一個戰法只能用一次）。點格子換人、換戰法。',
     legendNoMine: '紅框 = 重複使用。按上面的「設為我的」記住自己的字串，就會標出你沒有的武將、戰法。',
     teamN: '第 {n} 隊', lead: '主將', vice: '副將', addTactic: '＋ 戰法',
@@ -220,6 +279,22 @@ const I18N = {
     foot: '資料取自遊戲客戶端，圖片和名稱版權屬於遊戲公司。這個網頁不連到任何伺服器，字串只在你的瀏覽器裡解開。',
   },
   'zh-Hans': {
+    copyTeams: "复制编队链接",
+    copyTeamsText: "复制文字版",
+    copiedText: "已复制编队文字和链接。",
+    teamsOnlyNote: "分享出去的只有编队（阵型、武将、战法），不含你的武将战法清单",
+    dragHint: "拖动武将（卡片右上角 ⠿）或战法可以交换位置。",
+    info: "详细资料",
+    attrTitle: "属性（初始值，每级成长）",
+    ownSkill: "自带战法",
+    level: "等级",
+    starsLbl: "星级",
+    castRate: "发动率",
+    mainAbility: "主推",
+    ownedAs: "拥有：Lv.{l}，{s} 星",
+    notOwned: "没有拥有",
+    teamsTextTitle: "编队",
+    previewNote: "数值按等级、星级计算，可调整下方的等级和星级。",
     helpTitle: "怎么获得分享字符串？",
     download: "下载导出工具（Windows）",
     steps: ["在模拟器（MuMu、雷电、BlueStacks…）的设置里开启 <b>ADB 连接</b>，分辨率设为 <b>1600×900 横屏</b>。", "游戏停在<b>大地图</b>（或城内），关闭所有窗口。游戏语言简中、英文都可以。", "运行 <code>sg-roster-export.exe</code>。它会自动打开武将列表、编队、战法列表看一遍，约 20 秒，这段时间不要碰模拟器；出现「可以操作了」就能用了。", "完成后会显示分享字符串（<code>SG2…</code>）并复制到剪贴板，粘贴到上面的框点「载入」，或直接发给朋友。"],
@@ -235,7 +310,7 @@ const I18N = {
     noHeroes: '没有符合的武将', noTactics: '没有符合的战法', noMatch: '没有符合的项目',
     viewing: '正在看：', mineWord: '我的', othersWord: '别人的', counts: '武将 {h} 名、战法 {t} 个',
     nothingLoaded: '还没载入武将战法字符串，下面列出全部武将、战法。', mineCounts: '我的：武将 {h}、战法 {t}',
-    teamTitlePh: '配队标题（例如：开荒阵容）', copyTeams: '复制配队链接', clear: '清空',
+    teamTitlePh: '配队标题（例如：开荒阵容）', clear: '清空',
     legendMine: '红底 = 我没有；红框 = 重复使用（同一名武将、同一个战法只能用一次）。点格子换人、换战法。',
     legendNoMine: '红框 = 重复使用。点上面的「设为我的」记住自己的字符串，就会标出你没有的武将、战法。',
     teamN: '第 {n} 队', lead: '主将', vice: '副将', addTactic: '＋ 战法',
@@ -250,6 +325,22 @@ const I18N = {
     foot: '数据取自游戏客户端，图片和名称版权属于游戏公司。这个网页不连接任何服务器，字符串只在你的浏览器里解开。',
   },
   en: {
+    copyTeams: "Copy team link",
+    copyTeamsText: "Copy as text",
+    copiedText: "Team text and link copied.",
+    teamsOnlyNote: "Only the teams (formation, heroes, tactics) are shared — not your hero and tactic list",
+    dragHint: "Drag a hero (⠿ at the top right of the card) or a tactic to swap places.",
+    info: "Details",
+    attrTitle: "Attributes (base, growth per level)",
+    ownSkill: "Innate tactic",
+    level: "Level",
+    starsLbl: "Stars",
+    castRate: "Activation rate",
+    mainAbility: "Main",
+    ownedAs: "Owned: Lv.{l}, {s} stars",
+    notOwned: "Not owned",
+    teamsTextTitle: "Teams",
+    previewNote: "Numbers follow the level and stars; adjust them below.",
     helpTitle: "How do I get a share code?",
     download: "Download the export tool (Windows)",
     steps: ["In your emulator (MuMu, LDPlayer, BlueStacks…), turn on <b>ADB</b> and set the resolution to <b>1600×900 landscape</b>.", "Leave the game on the <b>world map</b> (or in your city) with all windows closed. Game language: English or Simplified Chinese.", "Run <code>sg-roster-export.exe</code>. It opens the General list, Formation and Tactic list by itself (about 20 s) — don't touch the emulator until it says you can use it again.", "It prints a share code (<code>SG2…</code>) and copies it to the clipboard. Paste it in the box above and press Load, or send it to friends."],
@@ -265,7 +356,7 @@ const I18N = {
     noHeroes: 'No matching heroes', noTactics: 'No matching tactics', noMatch: 'Nothing matches',
     viewing: 'Viewing: ', mineWord: 'my', othersWord: 'someone else\'s', counts: ' roster — {h} heroes, {t} tactics',
     nothingLoaded: 'No roster loaded. Showing every hero and tactic.', mineCounts: 'Mine: {h} heroes, {t} tactics',
-    teamTitlePh: 'Team set title (e.g. Early game)', copyTeams: 'Copy team link', clear: 'Clear',
+    teamTitlePh: 'Team set title (e.g. Early game)', clear: 'Clear',
     legendMine: 'Red background = I don\'t have it; red outline = used more than once. Click a slot to change it.',
     legendNoMine: 'Red outline = used more than once. Use "Set as mine" above to mark what you don\'t have.',
     teamN: 'Team {n}', lead: 'Leader', vice: 'Member', addTactic: '+ Tactic',
@@ -280,6 +371,22 @@ const I18N = {
     foot: 'Data comes from the game client; images and names belong to the game\'s publisher. This page talks to no server — codes are decoded in your browser.',
   },
   vi: {
+    copyTeams: "Sao chép liên kết đội hình",
+    copyTeamsText: "Sao chép dạng chữ",
+    copiedText: "Đã sao chép đội hình và liên kết.",
+    teamsOnlyNote: "Chỉ chia sẻ đội hình (trận hình, tướng, chiến pháp), không kèm danh sách tướng và chiến pháp của bạn",
+    dragHint: "Kéo tướng (⠿ ở góc trên bên phải thẻ) hoặc chiến pháp để đổi chỗ.",
+    info: "Chi tiết",
+    attrTitle: "Thuộc tính (ban đầu, tăng mỗi cấp)",
+    ownSkill: "Chiến pháp riêng",
+    level: "Cấp",
+    starsLbl: "Sao",
+    castRate: "Tỉ lệ kích hoạt",
+    mainAbility: "Chính",
+    ownedAs: "Đã có: Lv.{l}, {s} sao",
+    notOwned: "Chưa có",
+    teamsTextTitle: "Đội hình",
+    previewNote: "Chỉ số tính theo cấp và sao; chỉnh ở bên dưới.",
     helpTitle: "Làm sao để có mã chia sẻ?",
     download: "Tải công cụ xuất (Windows)",
     steps: ["Trong giả lập (MuMu, LDPlayer, BlueStacks…), bật <b>ADB</b> và đặt độ phân giải <b>1600×900 ngang</b>.", "Để trò chơi ở <b>bản đồ lớn</b> (hoặc trong thành), đóng mọi cửa sổ. Ngôn ngữ trò chơi: tiếng Anh hoặc tiếng Trung giản thể.", "Chạy <code>sg-roster-export.exe</code>. Công cụ tự mở danh sách tướng, đội hình, danh sách chiến pháp (khoảng 20 giây) — đừng chạm vào giả lập cho đến khi có thông báo có thể dùng lại.", "Xong sẽ hiện mã chia sẻ (<code>SG2…</code>) và tự sao chép. Dán vào ô phía trên rồi bấm Tải, hoặc gửi cho bạn bè."],
@@ -295,7 +402,7 @@ const I18N = {
     noHeroes: 'Không có tướng phù hợp', noTactics: 'Không có chiến pháp phù hợp', noMatch: 'Không có mục phù hợp',
     viewing: 'Đang xem: ', mineWord: 'của tôi', othersWord: 'của người khác', counts: ' — {h} tướng, {t} chiến pháp',
     nothingLoaded: 'Chưa tải mã. Đang hiện toàn bộ tướng và chiến pháp.', mineCounts: 'Của tôi: {h} tướng, {t} chiến pháp',
-    teamTitlePh: 'Tên bộ đội hình (vd: Khai hoang)', copyTeams: 'Sao chép liên kết đội hình', clear: 'Xóa hết',
+    teamTitlePh: 'Tên bộ đội hình (vd: Khai hoang)', clear: 'Xóa hết',
     legendMine: 'Nền đỏ = tôi chưa có; viền đỏ = dùng trùng. Bấm vào ô để đổi.',
     legendNoMine: 'Viền đỏ = dùng trùng. Bấm "Đặt là của tôi" ở trên để đánh dấu những gì bạn chưa có.',
     teamN: 'Đội {n}', lead: 'Chủ tướng', vice: 'Phó tướng', addTactic: '+ Chiến pháp',
@@ -367,16 +474,18 @@ async function rosterFrom(code) {
 function starHtml(n) { return '<span class="stars">' + '●'.repeat(n) + '<i>' + '●'.repeat(Math.max(0, 5 - n)) + '</i></span>'; }
 function metaHtml(own) { return own ? `<span>Lv.${own.level}</span>${starHtml(own.stars)}` : '<span>&nbsp;</span>'; }
 
-function heroTile(h, own, extra = '', attrs = '') {
+function heroTile(h, own, extra = '', attrs = '', opts = {}) {
   const img = h.img ? `<img src="img/${h.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
   return `<div class="tile q${h.q} ${extra}" data-id="${h.id}" ${attrs} title="${esc(nm(h))}">${img}
-    <span class="badge">${esc(t(h.f))}</span>
+    <span class="badge">${esc(t(h.f))}</span>${opts.grip || ''}
+    <button class="ib" data-info="hero:${h.id}" title="${esc(t('info'))}">i</button>
     <div class="info"><div class="name">${esc(nm(h))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
 }
 function tacTile(x, own, extra = '') {
   const img = x.img ? `<img src="img/${x.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
   return `<div class="tile tac q${x.q} ${extra}" data-id="${x.id}" title="${esc(nm(x) + ' — ' + sm(x))}">${img}
     <span class="type">${esc(typeName(x.type))}</span>
+    <button class="ib" data-info="tac:${x.id}" title="${esc(t('info'))}">i</button>
     <div class="info"><div class="name">${esc(nm(x))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
 }
 
@@ -457,7 +566,7 @@ function teamUsage() {
 function renderTeams() {
   const m = state.mine, use = teamUsage();
   $('teamTitle').value = state.title;
-  $('teamLegend').textContent = t(m ? 'legendMine' : 'legendNoMine');
+  $('teamLegend').textContent = t(m ? 'legendMine' : 'legendNoMine') + ' ' + t('dragHint') + ' ' + t('teamsOnlyNote') + '。';
   $('teams').innerHTML = state.teams.map((tm, ti) => `
     <div class="team">
       <div class="row team-head">
@@ -469,16 +578,20 @@ function renderTeams() {
       </div>
       <div class="slots">${tm.slots.map((s, si) => {
         const h = s.hero && H[s.hero];
-        const at = `data-pick="hero" data-team="${ti}" data-slot="${si}"`;
+        const at = `data-pick="hero" data-team="${ti}" data-slot="${si}" data-drop="hero"`;
         const head = h
-          ? heroTile(h, m && m.heroes.get(h.id), [m && !m.heroes.has(h.id) ? 'miss' : '', use.heroes.get(h.id) > 1 ? 'dup' : ''].join(' '), at)
+          ? heroTile(h, m && m.heroes.get(h.id), [m && !m.heroes.has(h.id) ? 'miss' : '', use.heroes.get(h.id) > 1 ? 'dup' : ''].join(' '),
+                     at + ' data-drag="hero"', { grip: '<span class="grip" data-grip="1">⠿</span>' })
           : `<button class="pick" ${at}>${t(si === 0 ? 'lead' : 'vice')}<br>＋</button>`;
         const tacs = s.tactics.map((id, k) => {
           const x = id && T[id];
           const at2 = `data-pick="tac" data-team="${ti}" data-slot="${si}" data-k="${k}"`;
-          if (!x) return `<button class="tac-btn none" ${at2}>${t('addTactic')}</button>`;
+          const pos = `data-team="${ti}" data-slot="${si}" data-k="${k}" data-drop="tac"`;
+          if (!x) return `<div class="tac-row" ${pos}><button class="tac-btn none" ${at2}>${t('addTactic')}</button></div>`;
           const cls = [`q${x.q}`, m && !m.tactics.has(x.id) ? 'miss' : '', use.tacs.get(x.id) > 1 ? 'dup' : ''].join(' ');
-          return `<button class="tac-btn ${cls}" title="${esc(sm(x))}" ${at2}>${esc(nm(x))}</button>`;
+          return `<div class="tac-row" ${pos} data-drag="tac"><button class="tgrip" data-grip="1" tabindex="-1">⠿</button>`
+               + `<button class="tac-btn ${cls}" title="${esc(sm(x))}" ${at2}>${esc(nm(x))}</button>`
+               + `<button class="tib" data-info="tac:${x.id}" title="${esc(t('info'))}">i</button></div>`;
         }).join('');
         const f = FM[tm.formation];
         const row = f ? `<div class="pos">${t(f.pattern[si] === 1 ? 'front' : 'back')}</div>` : '';
@@ -588,7 +701,183 @@ function renderHelp() {
   else { $('dlLink').removeAttribute('href'); $('dlLink').title = t('noRelease'); }
 }
 
-function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderTeams(); if ($('picker').open) renderPicker(); }
+// ---------- 詳細資料 ----------
+// 數字照遊戲算法：Cfg_SkillArg 該等級的值 × 星級倍率；萬分比顯示成 %（最多兩位小數，不留尾數 0）
+function pct(v) {
+  const n = v / 100, i = Math.trunc(n), f = n - i;
+  if (f < 0.005) return i + '%';
+  const dec = Math.trunc(Number(f.toFixed(2)) * 100 + 1e-6) / 100;
+  return +(i + dec).toFixed(2) + '%';
+}
+function paramValue(pi, lv, star) {
+  const p = C.params[pi];
+  if (!p) return '';
+  const v = p.v[Math.min(Math.max(lv, 1), p.v.length) - 1] * (p.s[star] ?? 1);
+  return p.pc ? pct(v) : String(+v.toFixed(2));
+}
+function skillDescHtml(sid, lv, star) {
+  const sk = C.skills[sid];
+  if (!sk) return '';
+  let tpl = sk.d, ps = sk.p, st = star;
+  if (sk.sd) for (let i = 1; i <= star; i++) if (sk.sd[i]) { tpl = sk.sd[i].d; ps = sk.sd[i].p; st = i; }
+  let txt = esc((tpl && (tpl[lang] || tpl['zh-Hans'])) || '');
+  txt = txt.replace(/\{(\d+)\}/g, (_, k) => `<span class="num">${esc(paramValue(ps[+k], lv, st))}</span>`)
+    .replace(/\{dim\}/g, '<span class="dim">').replace(/\{hl\}/g, '<span class="hl">').replace(/\{\/\}/g, '</span>')
+    .replace(/\[-(\d+)#\]/g, (_, id) => {
+      const stt = C.states[id];
+      if (!stt) return '';
+      const name = stt.n[lang] || stt.n['zh-Hans'];
+      const shown = stt.t === 0 ? (C.stateTpl[lang] || '【{0}】').replace('{0}', name) : name;
+      return `<span class="st" title="${esc((stt.d && (stt.d[lang] || stt.d['zh-Hans'])) || '')}">${esc(shown)}</span>`;
+    });
+  return txt;
+}
+function castRate(sid, lv, star) {
+  const sk = C.skills[sid];
+  if (!sk || sk.r == null) return '';
+  const p = C.params[sk.r], v = p.v[lv - 1] * (p.s[star] ?? 1);
+  return v > 0 ? pct(v) : '';
+}
+function skillBlock(sid, title, lv, star) {
+  const sk = C.skills[sid];
+  if (!sk) return '';
+  const rate = castRate(sid, lv, star);
+  return `<div class="skill"><h3>${esc((sk.n && (sk.n[lang] || sk.n['zh-Hans'])) || '')}</h3>
+    <div class="dt-sub">${esc(title)} · ${esc(typeName(sk.t))}${rate ? ' · ' + esc(t('castRate')) + ' ' + rate : ''}</div>
+    <div class="desc">${skillDescHtml(sid, lv, star)}</div>
+    <div class="ctrl"><label>${esc(t('level'))} <input type="range" min="1" max="20" value="${lv}" data-ctl="lv"> <b>${lv}</b></label>
+      <span class="stars-pick">${esc(t('starsLbl'))} ${[0, 1, 2, 3, 4, 5].map(n =>
+        `<button data-ctl="star" data-v="${n}" aria-pressed="${n === star}">${n}</button>`).join('')}</span></div></div>`;
+}
+let detailState = null;
+function ownedOf(kind, id) {
+  const src = state.view || state.mine;
+  return src && (kind === 'hero' ? src.heroes : src.tactics).get(id);
+}
+function renderDetail() {
+  const d = detailState;
+  let html;
+  if (d.kind === 'hero') {
+    const h = H[d.id], own = ownedOf('hero', d.id);
+    const attrs = C.attrs.map((a, i) => `<div class="attr ${h.m === a.k ? 'main' : ''}">${esc(a.n[lang] || a.n['zh-Hans'])}
+      <b>${h.a[i][0]}</b><small>+${h.a[i][1]}</small>${h.m === a.k ? `<small> · ${esc(t('mainAbility'))}</small>` : ''}</div>`).join('');
+    html = `<div class="dt-head">${h.img ? `<img class="q${h.q}" src="img/${h.img}" alt="">` : ''}<div>
+        <h2>${esc(nm(h))}</h2><div class="dt-sub">${esc(t(h.f))} · ${esc(t('q' + h.q))}</div>
+        <div class="dt-sub">${own ? esc(t('ownedAs', { l: own.level, s: own.stars })) : esc(t('notOwned'))}</div></div></div>
+      <div class="dt-sub" style="margin-top:10px">${esc(t('attrTitle'))}</div><div class="attrs">${attrs}</div>
+      ${h.sk ? skillBlock(h.sk, t('ownSkill'), d.lv, d.star) : ''}
+      <p class="dt-sub">${esc(t('previewNote'))}</p>`;
+  } else {
+    const x = T[d.id], own = ownedOf('tac', d.id);
+    html = `<div class="dt-head">${x.img ? `<img class="q${x.q}" src="img/${x.img}" alt="">` : ''}<div>
+        <h2>${esc(nm(x))}</h2><div class="dt-sub">${esc(typeName(x.type))} · ${esc(t('q' + x.q))}</div>
+        <div class="dt-sub">${own ? esc(t('ownedAs', { l: own.level, s: own.stars })) : esc(t('notOwned'))}</div>
+        <div class="dt-sub" style="margin-top:6px">${esc(sm(x))}</div></div></div>
+      ${skillBlock(d.id, t('tabTactics'), d.lv, d.star)}
+      <p class="dt-sub">${esc(t('previewNote'))}</p>`;
+  }
+  $('detailBody').innerHTML = html;
+}
+function openDetail(kind, id) {
+  const own = ownedOf(kind, id);
+  // 武將自帶戰法的等級沒有讀到，先用滿級；星級用武將的星級
+  detailState = { kind, id, lv: kind === 'tac' && own ? own.level : 20, star: own ? Math.min(own.stars, 5) : 0 };
+  renderDetail();
+  if (!$('detail').open) $('detail').showModal();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-info]');
+  if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const [kind, id] = b.dataset.info.split(':');
+  openDetail(kind, +id);
+}, true);
+$('detailBody').addEventListener('input', (e) => {
+  if (e.target.dataset.ctl === 'lv') { detailState.lv = +e.target.value; renderDetail(); $('detailBody').querySelector('[data-ctl=lv]').focus(); }
+});
+$('detailBody').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-ctl=star]');
+  if (b) { detailState.star = +b.dataset.v; renderDetail(); }
+});
+$('detailClose').onclick = () => $('detail').close();
+$('heroGrid').addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('hero', +el.dataset.id); });
+$('tacGrid').addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('tac', +el.dataset.id); });
+
+// ---------- 編隊拖曳交換 ----------
+// 滑鼠：按住卡片或戰法拖過去；手機：拖卡片右上角的 ⠿（才不會跟捲動頁面衝突）。
+// 武將連同他的兩個戰法一起換位置；戰法跟戰法互換。
+let drag = null, suppressClick = false;
+function dropTargetAt(x, y, kind) {
+  const el = document.elementFromPoint(x, y);
+  return el && el.closest(`[data-drop="${kind}"]`);
+}
+$('teams').addEventListener('pointerdown', (e) => {
+  const src = e.target.closest('[data-drag]');
+  if (!src || e.button > 0) return;
+  const viaGrip = !!e.target.closest('[data-grip]');
+  if (e.pointerType !== 'mouse' && !viaGrip) return;
+  drag = { src, kind: src.dataset.drag, x0: e.clientX, y0: e.clientY, active: false, id: e.pointerId, viaGrip };
+  if (viaGrip) e.preventDefault();
+});
+document.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.active) {
+    if (Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) < 6) return;
+    drag.active = true;
+    drag.ghost = drag.src.cloneNode(true);
+    drag.ghost.classList.add('drag-ghost');
+    drag.ghost.style.width = drag.src.getBoundingClientRect().width + 'px';
+    document.body.appendChild(drag.ghost);
+    drag.src.classList.add('dragging');
+  }
+  e.preventDefault();
+  drag.ghost.style.left = e.clientX + 'px';
+  drag.ghost.style.top = e.clientY + 'px';
+  const tgt = dropTargetAt(e.clientX, e.clientY, drag.kind);
+  if (drag.over && drag.over !== tgt) drag.over.classList.remove('drop-ok');
+  if (tgt && tgt !== drag.src) tgt.classList.add('drop-ok');
+  drag.over = tgt;
+}, { passive: false });
+function endDrag(e) {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const d = drag; drag = null;
+  if (!d.active) return;
+  d.ghost.remove(); d.src.classList.remove('dragging');
+  if (d.over) d.over.classList.remove('drop-ok');
+  suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+  const tgt = e && dropTargetAt(e.clientX, e.clientY, d.kind);
+  if (!tgt || tgt === d.src) return;
+  const a = d.src.dataset, b = tgt.dataset;
+  const sa = state.teams[+a.team].slots[+a.slot], sb = state.teams[+b.team].slots[+b.slot];
+  if (d.kind === 'hero') {
+    state.teams[+a.team].slots[+a.slot] = sb; state.teams[+b.team].slots[+b.slot] = sa;
+  } else {
+    const tmp = sa.tactics[+a.k]; sa.tactics[+a.k] = sb.tactics[+b.k]; sb.tactics[+b.k] = tmp;
+  }
+  state.teamsCode = null; saveTeams(); renderTeams();
+}
+document.addEventListener('pointerup', endDrag);
+$('teams').addEventListener('dragstart', (e) => e.preventDefault());   // 圖片的原生拖曳會打斷 pointer 事件
+document.addEventListener('pointercancel', (e) => endDrag(null));
+$('teams').addEventListener('click', (e) => { if (suppressClick) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+// ---------- 只分享編隊：文字版 ----------
+function teamsText(url) {
+  const lines = [state.title || t('teamsTextTitle')];
+  state.teams.forEach((tm, i) => {
+    const heroes = tm.slots.filter(sl => sl.hero && H[sl.hero]);
+    if (!heroes.length) return;
+    const f = FM[tm.formation];
+    lines.push(`${tm.name || t('teamN', { n: i + 1 })}${f ? ' [' + nm(f) + ']' : ''}: ` + heroes.map(sl => {
+      const tacs = sl.tactics.filter(x => x && T[x]).map(x => nm(T[x]));
+      return nm(H[sl.hero]) + (tacs.length ? '（' + tacs.join('、') + '）' : '');
+    }).join(' / '));
+  });
+  lines.push(url);
+  return lines.join('\n');
+}
+
+function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderTeams(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
 
 // ---------- 事件 ----------
 $('langSel').innerHTML = LANGS.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
@@ -608,11 +897,13 @@ $('setMine').onclick = () => {
   status('rememberMine'); renderAll();
 };
 $('copyRoster').onclick = () => copy(location.origin + location.pathname + '#r=' + state.view.code, 'copied');
-$('copyTeams').onclick = async () => {
+async function teamsUrl() {
   state.teamsCode = await ShareCode.encodeTeams(C.season, state.title, state.teams);
   setHash();
-  copy(location.origin + location.pathname + '#t=' + state.teamsCode, 'copiedTeams');
-};
+  return location.origin + location.pathname + '#t=' + state.teamsCode;
+}
+$('copyTeams').onclick = async () => copy(await teamsUrl(), 'copiedTeams');
+$('copyTeamsText').onclick = async () => copy(teamsText(await teamsUrl()), 'copiedText');
 $('clearTeams').onclick = () => {
   if (confirm(t('confirmClear'))) { state.teams = blankTeams(); state.title = ''; state.teamsCode = null; saveTeams(); setHash(); renderTeams(); }
 };
