@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roster Share</title>
+<meta name="description" content="Share your heroes and tactics, build teams and send them to friends">
+<meta property="og:title" content="武將戰法分享 · Hero &amp; Tactic Share">
+<meta property="og:description" content="匯出自己的武將、戰法和編隊，貼成一行字分享給朋友 · Export your heroes, tactics and teams as one line of text">
+<meta property="og:type" content="website">
+<style>
+:root {
+  --bg: #f4efe4; --panel: #fffaf0; --ink: #2b2419; --muted: #7a6d58; --line: #e0d5bf;
+  --gold: #b8862b; --gold-soft: #f3e3bd; --orange: #d9822b; --purple: #8b5cc4;
+  --bad: #c0392b; --bad-soft: #fbe3df;
+  --star: #52b45a; --star-off: #c9c0ae;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17140f; --panel: #221e17; --ink: #efe6d4; --muted: #a8997f; --line: #3a3326;
+    --gold: #d6a548; --gold-soft: #3a2f1a; --bad: #ef6f5e; --bad-soft: #3c201b; --star-off: #5a5245;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17140f; --panel: #221e17; --ink: #efe6d4; --muted: #a8997f; --line: #3a3326;
+  --gold: #d6a548; --gold-soft: #3a2f1a; --bad: #ef6f5e; --bad-soft: #3c201b; --star-off: #5a5245;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+header { padding: 18px 16px 8px; max-width: 1180px; margin: 0 auto; }
+h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .05em; }
+.sub { color: var(--muted); font-size: 13px; margin: 0; }
+main { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin: 10px 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+textarea { width: 100%; min-height: 56px; resize: vertical; font: 13px/1.4 ui-monospace, Consolas, monospace;
+  background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+button, .chip { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+button.primary { background: var(--gold); border-color: var(--gold); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+.chip[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); }
+select, input[type=text], input[type=search] { font: inherit; background: var(--bg); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; min-width: 0; }
+.status { font-size: 13px; color: var(--muted); min-height: 1.5em; }
+.status.err { color: var(--bad); }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 14px; }
+.tabs button { border-radius: 8px 8px 0 0; border-bottom: none; background: transparent; }
+.tabs button[aria-selected="true"] { background: var(--panel); border-color: var(--line); font-weight: 600; }
+.who { font-size: 14px; }
+.who b { color: var(--gold); }
+.grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); margin-top: 10px; }
+.tile { position: relative; background: var(--panel); border: 2px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; cursor: default; }
+.tile.q4 { border-color: var(--orange); }
+.tile.q3 { border-color: var(--purple); }
+.tile.off { opacity: .35; filter: grayscale(.8); }
+.tile img { display: block; width: 100%; aspect-ratio: 150 / 179; object-fit: cover; background: var(--line); }
+.tile.tac img { aspect-ratio: 120 / 150; object-position: top; }
+.tile .noimg { aspect-ratio: 150 / 179; display: grid; place-items: center; color: var(--muted); font-size: 12px; background: var(--line); }
+.tile .badge { position: absolute; top: 4px; left: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 12px;
+  border-radius: 4px; padding: 0 5px; }
+.tile .type { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px;
+  border-radius: 4px; padding: 0 5px; }
+.tile .info { padding: 4px 6px 6px; }
+.tile .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tile .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
+.stars { letter-spacing: -1px; color: var(--star); }
+.stars i { font-style: normal; color: var(--star-off); }
+.empty { color: var(--muted); padding: 24px; text-align: center; }
+
+/* 配隊 */
+.teams { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); margin-top: 10px; }
+.team { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; }
+.team-head { margin-bottom: 8px; flex-wrap: nowrap; }
+.team-head input { flex: 1; font-weight: 600; }
+.team-head select { max-width: 45%; }
+.pos { font-size: 11px; color: var(--muted); text-align: center; }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.slot { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.slot .tile { cursor: pointer; }
+.slot .pick { aspect-ratio: 150 / 220; border: 2px dashed var(--line); border-radius: var(--radius); display: grid;
+  place-items: center; color: var(--muted); cursor: pointer; font-size: 13px; background: transparent; }
+.tac-btn { display: block; width: 100%; text-align: left; border-radius: 6px; padding: 3px 6px; font-size: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tac-btn.q4 { border-color: var(--orange); }
+.tac-btn.q3 { border-color: var(--purple); }
+.tac-btn.miss, .tile.miss { background: var(--bad-soft); }
+.tac-btn.dup, .tile.dup { outline: 2px solid var(--bad); }
+.tac-btn.none { color: var(--muted); border-style: dashed; }
+.legend { font-size: 12px; color: var(--muted); }
+
+dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink);
+  width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 12px; }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog .grid { max-height: 62vh; overflow: auto; padding-right: 4px; }
+dialog .tile { cursor: pointer; }
+dialog .tile:hover { outline: 2px solid var(--gold); }
+.foot { color: var(--muted); font-size: 12px; margin-top: 24px; }
+details.help { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin: 10px 0; }
+details.help summary { cursor: pointer; font-weight: 600; }
+details.help ol { margin: 8px 0 4px; padding-left: 22px; }
+details.help li { margin: 4px 0; }
+details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+.dl { display: inline-block; text-decoration: none; margin: 8px 0 2px; background: var(--gold); color: #fff;
+  border-radius: 999px; padding: 6px 14px; }
+.dl:not([href]) { opacity: .5; cursor: default; }
+.banner { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 14px; }
+@media (max-width: 520px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .teams { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="row" style="justify-content:space-between">
+    <h1 data-i18n="title"></h1>
+    <select id="langSel" aria-label="Language"></select>
+  </div>
+  <p class="sub" data-i18n="sub"></p>
+</header>
+<main>
+  <div class="banner" id="oldBrowser" hidden data-i18n="oldBrowser"></div>
+  <details class="help" id="help">
+    <summary data-i18n="helpTitle"></summary>
+    <a class="dl" id="dlLink" target="_blank" rel="noopener" data-i18n="download"></a>
+    <ol id="helpSteps"></ol>
+    <p class="note" id="helpNotes"></p>
+  </details>
+  <section class="panel">
+    <textarea id="code" data-i18n-ph="codePh"></textarea>
+    <div class="row" style="margin-top:8px">
+      <button class="primary" id="load" data-i18n="load"></button>
+      <button id="setMine" disabled data-i18n="setMine" data-i18n-title="setMineTip"></button>
+      <button id="copyRoster" disabled data-i18n="copyRoster"></button>
+      <span class="status" id="status"></span>
+    </div>
+    <div class="who" id="who" style="margin-top:6px"></div>
+  </section>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="heroes" aria-selected="true" data-i18n="tabHeroes"></button>
+    <button role="tab" data-tab="tactics" aria-selected="false" data-i18n="tabTactics"></button>
+    <button role="tab" data-tab="teams" aria-selected="false" data-i18n="tabTeams"></button>
+  </nav>
+
+  <section id="tab-heroes">
+    <div class="row" style="margin-top:10px" id="heroFilters"></div>
+    <div class="grid" id="heroGrid"></div>
+  </section>
+  <section id="tab-tactics" hidden>
+    <div class="row" style="margin-top:10px" id="tacFilters"></div>
+    <div class="grid" id="tacGrid"></div>
+  </section>
+  <section id="tab-teams" hidden>
+    <div class="panel">
+      <div class="row">
+        <input type="text" id="teamTitle" data-i18n-ph="teamTitlePh" style="flex:1">
+        <button class="primary" id="copyTeams" data-i18n="copyTeams"></button>
+        <button id="clearTeams" data-i18n="clear"></button>
+      </div>
+      <p class="legend" id="teamLegend"></p>
+    </div>
+    <div class="teams" id="teams"></div>
+  </section>
+
+  <p class="foot" data-i18n="foot"></p>
+</main>
+
+<dialog id="picker">
+  <div class="row">
+    <b id="pickTitle"></b>
+    <input type="search" id="pickSearch" data-i18n-ph="search" style="flex:1">
+    <span id="pickScope" class="row"></span>
+    <button id="pickClear" data-i18n="remove"></button>
+    <button id="pickClose" data-i18n="close"></button>
+  </div>
+  <div class="grid" id="pickGrid"></div>
+</dialog>
+
+<script src="catalog.js"></script>
+<script src="sharecode.js"></script>
+<script>
+(function () {
+// ---------- 語系 ----------
+// 介面文字。英文、越南文是自己翻的，遊戲名稱（武將、戰法、類型）取自遊戲文字表。改字要四種一起改。
+const LANGS = [['zh-Hant', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English'], ['vi', 'Tiếng Việt']];
+const I18N = {
+  'zh-Hant': {
+    helpTitle: "怎麼取得分享字串？",
+    download: "下載匯出工具（Windows）",
+    steps: ["模擬器（MuMu、雷電、BlueStacks…）的設定裡打開 <b>ADB 連線</b>，解析度設成 <b>1600×900 橫向</b>。", "遊戲停在<b>大地圖</b>（或城內），關掉所有視窗。遊戲語言簡中、英文都可以。", "執行 <code>sg-roster-export.exe</code>。它會自己打開武將列表、編隊、戰法列表看一遍，約 20 秒，這段時間不要碰模擬器；出現「可以操作了」就能用了。", "跑完會印出分享字串（<code>SG2…</code>）並複製到剪貼簿，貼到上面的框按「載入」，或直接傳給朋友。"],
+    notes: "匯出工具只用 ADB 截圖和模擬點擊，只會按武將、戰法、編隊和返回，不讀記憶體、不改遊戲檔案。它沒有程式碼簽章，Windows 可能跳出「已保護您的電腦」，按「其他資訊」→「仍要執行」。目前在 MuMu 上測過；其他模擬器、繁中介面還沒實測，有問題請回報。",
+    oldBrowser: "這個瀏覽器太舊，讀不了分享字串。請更新到最新版的 Chrome、Edge、Firefox 或 Safari（16.4 以上）。",
+    noRelease: "（匯出工具還沒放上來）",
+    title: '武將戰法分享', sub: '貼上匯出工具產生的字串，看別人有哪些武將、戰法；排好配隊後把連結分享出去。',
+    codePh: '貼上分享字串：武將戰法（SG…）或配隊（SGT1…）', load: '載入', setMine: '設為我的',
+    setMineTip: '之後看別人的配隊時，會標出你沒有的武將、戰法', copyRoster: '複製這份的連結',
+    tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊',
+    all: '全部', wei: '魏', shu: '蜀', wu: '吳', qun: '群', allQuality: '全部品質', q4: '橙', q3: '紫', allTypes: '全部類型',
+    ownedOnly: '只看擁有', showAll: '也列出沒有的', noImage: '沒有圖',
+    noHeroes: '沒有符合的武將', noTactics: '沒有符合的戰法', noMatch: '沒有符合的項目',
+    viewing: '正在看：', mineWord: '我的', othersWord: '別人的', counts: '武將 {h} 名、戰法 {t} 個',
+    nothingLoaded: '還沒載入武將戰法字串，下面列出全部武將、戰法。', mineCounts: '我的：武將 {h}、戰法 {t}',
+    teamTitlePh: '配隊標題（例如：開荒陣容）', copyTeams: '複製配隊連結', clear: '清空',
+    legendMine: '紅底 = 我沒有；紅框 = 重複使用（同一名武將、同一個戰法只能用一次）。點格子換人、換戰法。',
+    legendNoMine: '紅框 = 重複使用。按上面的「設為我的」記住自己的字串，就會標出你沒有的武將、戰法。',
+    teamN: '第 {n} 隊', lead: '主將', vice: '副將', addTactic: '＋ 戰法',
+    noFormation: '陣型未設定', front: '前排', back: '後排', loadedTeams: '已載入，含 {n} 隊編隊（在「配隊」分頁）。',
+    pickHero: '選武將', pickTactic: '選戰法', search: '搜尋名字', remove: '移除', close: '關閉',
+    scopeMine: '我的', scopeView: '正在看的', scopeAll: '全部',
+    loaded: '已載入。', rememberMine: '已記住「我的」武將戰法（只存在這個瀏覽器）。', copied: '已複製連結。',
+    copiedTeams: '已複製配隊連結。', clipFail: '瀏覽器不讓網頁寫剪貼簿，已放在上面的框裡，請自己複製。',
+    confirmClear: '清空所有隊伍？', hashFail: '網址裡的字串讀不出來：', season: '這份是第 {a} 賽季的資料，網頁目前是第 {b} 賽季，可能有對不上的武將或戰法。',
+    errUnknown: '看不懂這段字串：開頭應該是 SG…（武將戰法）或 SGT1（配隊）', errTRUNCATED: '字串不完整，可能沒有複製到全部',
+    errBAD_VERSION: '這個字串的格式比網頁新，請重新整理網頁', errOther: '字串讀不出來，可能沒有複製完整',
+    foot: '資料取自遊戲客戶端，圖片和名稱版權屬於遊戲公司。這個網頁不連到任何伺服器，字串只在你的瀏覽器裡解開。',
+  },
+  'zh-Hans': {
+    helpTitle: "怎么获得分享字符串？",
+    download: "下载导出工具（Windows）",
+    steps: ["在模拟器（MuMu、雷电、BlueStacks…）的设置里开启 <b>ADB 连接</b>，分辨率设为 <b>1600×900 横屏</b>。", "游戏停在<b>大地图</b>（或城内），关闭所有窗口。游戏语言简中、英文都可以。", "运行 <code>sg-roster-export.exe</code>。它会自动打开武将列表、编队、战法列表看一遍，约 20 秒，这段时间不要碰模拟器；出现「可以操作了」就能用了。", "完成后会显示分享字符串（<code>SG2…</code>）并复制到剪贴板，粘贴到上面的框点「载入」，或直接发给朋友。"],
+    notes: "导出工具只用 ADB 截图和模拟点击，只会点武将、战法、编队和返回，不读内存、不改游戏文件。它没有代码签名，Windows 可能弹出「已保护你的电脑」，点「更多信息」→「仍要运行」。目前在 MuMu 上测试过；其他模拟器、繁中界面还没实测，有问题请反馈。",
+    oldBrowser: "这个浏览器太旧，读不了分享字符串。请更新到最新版的 Chrome、Edge、Firefox 或 Safari（16.4 以上）。",
+    noRelease: "（导出工具还没上传）",
+    title: '武将战法分享', sub: '粘贴导出工具生成的字符串，查看别人拥有的武将、战法；排好配队后把链接分享出去。',
+    codePh: '粘贴分享字符串：武将战法（SG…）或配队（SGT1…）', load: '载入', setMine: '设为我的',
+    setMineTip: '之后查看别人的配队时，会标出你没有的武将、战法', copyRoster: '复制这份的链接',
+    tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队',
+    all: '全部', wei: '魏', shu: '蜀', wu: '吴', qun: '群', allQuality: '全部品质', q4: '橙', q3: '紫', allTypes: '全部类型',
+    ownedOnly: '只看拥有', showAll: '也列出没有的', noImage: '没有图',
+    noHeroes: '没有符合的武将', noTactics: '没有符合的战法', noMatch: '没有符合的项目',
+    viewing: '正在看：', mineWord: '我的', othersWord: '别人的', counts: '武将 {h} 名、战法 {t} 个',
+    nothingLoaded: '还没载入武将战法字符串，下面列出全部武将、战法。', mineCounts: '我的：武将 {h}、战法 {t}',
+    teamTitlePh: '配队标题（例如：开荒阵容）', copyTeams: '复制配队链接', clear: '清空',
+    legendMine: '红底 = 我没有；红框 = 重复使用（同一名武将、同一个战法只能用一次）。点格子换人、换战法。',
+    legendNoMine: '红框 = 重复使用。点上面的「设为我的」记住自己的字符串，就会标出你没有的武将、战法。',
+    teamN: '第 {n} 队', lead: '主将', vice: '副将', addTactic: '＋ 战法',
+    noFormation: '阵型未设置', front: '前排', back: '后排', loadedTeams: '已载入，含 {n} 队编队（在「配队」分页）。',
+    pickHero: '选武将', pickTactic: '选战法', search: '搜索名字', remove: '移除', close: '关闭',
+    scopeMine: '我的', scopeView: '正在看的', scopeAll: '全部',
+    loaded: '已载入。', rememberMine: '已记住「我的」武将战法（只存在这个浏览器）。', copied: '已复制链接。',
+    copiedTeams: '已复制配队链接。', clipFail: '浏览器不允许网页写剪贴板，已放在上面的框里，请自己复制。',
+    confirmClear: '清空所有队伍？', hashFail: '网址里的字符串读不出来：', season: '这份是第 {a} 赛季的数据，网页目前是第 {b} 赛季，可能有对不上的武将或战法。',
+    errUnknown: '看不懂这段字符串：开头应该是 SG…（武将战法）或 SGT1（配队）', errTRUNCATED: '字符串不完整，可能没有复制全部',
+    errBAD_VERSION: '这个字符串的格式比网页新，请刷新网页', errOther: '字符串读不出来，可能没有复制完整',
+    foot: '数据取自游戏客户端，图片和名称版权属于游戏公司。这个网页不连接任何服务器，字符串只在你的浏览器里解开。',
+  },
+  en: {
+    helpTitle: "How do I get a share code?",
+    download: "Download the export tool (Windows)",
+    steps: ["In your emulator (MuMu, LDPlayer, BlueStacks…), turn on <b>ADB</b> and set the resolution to <b>1600×900 landscape</b>.", "Leave the game on the <b>world map</b> (or in your city) with all windows closed. Game language: English or Simplified Chinese.", "Run <code>sg-roster-export.exe</code>. It opens the General list, Formation and Tactic list by itself (about 20 s) — don't touch the emulator until it says you can use it again.", "It prints a share code (<code>SG2…</code>) and copies it to the clipboard. Paste it in the box above and press Load, or send it to friends."],
+    notes: "The tool only takes screenshots and taps through ADB — it only presses General, Tactic, Formation and Back. It does not read memory or modify game files. It is not code-signed, so Windows may show \"Windows protected your PC\": choose \"More info\" → \"Run anyway\". Tested on MuMu so far; other emulators and the Traditional Chinese UI are untested — please report problems.",
+    oldBrowser: "This browser is too old to read share codes. Please update to a recent Chrome, Edge, Firefox or Safari (16.4+).",
+    noRelease: "(the export tool has not been uploaded yet)",
+    title: 'Hero & Tactic Share', sub: 'Paste a code from the export tool to see someone\'s heroes and tactics, then build teams and share the link.',
+    codePh: 'Paste a share code: roster (SG…) or teams (SGT1…)', load: 'Load', setMine: 'Set as mine',
+    setMineTip: 'When viewing other people\'s teams, heroes and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
+    tabHeroes: 'Heroes', tabTactics: 'Tactics', tabTeams: 'Teams',
+    all: 'All', wei: 'Wei', shu: 'Shu', wu: 'Wu', qun: 'Qun', allQuality: 'All quality', q4: 'Orange', q3: 'Purple', allTypes: 'All types',
+    ownedOnly: 'Owned only', showAll: 'Show all', noImage: 'No image',
+    noHeroes: 'No matching heroes', noTactics: 'No matching tactics', noMatch: 'Nothing matches',
+    viewing: 'Viewing: ', mineWord: 'my', othersWord: 'someone else\'s', counts: ' roster — {h} heroes, {t} tactics',
+    nothingLoaded: 'No roster loaded. Showing every hero and tactic.', mineCounts: 'Mine: {h} heroes, {t} tactics',
+    teamTitlePh: 'Team set title (e.g. Early game)', copyTeams: 'Copy team link', clear: 'Clear',
+    legendMine: 'Red background = I don\'t have it; red outline = used more than once. Click a slot to change it.',
+    legendNoMine: 'Red outline = used more than once. Use "Set as mine" above to mark what you don\'t have.',
+    teamN: 'Team {n}', lead: 'Leader', vice: 'Member', addTactic: '+ Tactic',
+    noFormation: 'No formation', front: 'Front', back: 'Back', loadedTeams: 'Loaded, including {n} teams (see the Teams tab).',
+    pickHero: 'Choose hero', pickTactic: 'Choose tactic', search: 'Search name', remove: 'Remove', close: 'Close',
+    scopeMine: 'Mine', scopeView: 'Viewing', scopeAll: 'All',
+    loaded: 'Loaded.', rememberMine: 'Saved as your roster (in this browser only).', copied: 'Link copied.',
+    copiedTeams: 'Team link copied.', clipFail: 'The browser blocked clipboard access. The link is in the box above — copy it yourself.',
+    confirmClear: 'Clear all teams?', hashFail: 'Could not read the code in the URL: ', season: 'This roster is from season {a}; the page is for season {b}. Some heroes or tactics may not match.',
+    errUnknown: 'Not a share code: it should start with SG… (roster) or SGT1 (teams)', errTRUNCATED: 'The code is incomplete — it may not have been copied in full',
+    errBAD_VERSION: 'This code is newer than the page. Please reload the page.', errOther: 'Could not read the code — it may not have been copied in full',
+    foot: 'Data comes from the game client; images and names belong to the game\'s publisher. This page talks to no server — codes are decoded in your browser.',
+  },
+  vi: {
+    helpTitle: "Làm sao để có mã chia sẻ?",
+    download: "Tải công cụ xuất (Windows)",
+    steps: ["Trong giả lập (MuMu, LDPlayer, BlueStacks…), bật <b>ADB</b> và đặt độ phân giải <b>1600×900 ngang</b>.", "Để trò chơi ở <b>bản đồ lớn</b> (hoặc trong thành), đóng mọi cửa sổ. Ngôn ngữ trò chơi: tiếng Anh hoặc tiếng Trung giản thể.", "Chạy <code>sg-roster-export.exe</code>. Công cụ tự mở danh sách tướng, đội hình, danh sách chiến pháp (khoảng 20 giây) — đừng chạm vào giả lập cho đến khi có thông báo có thể dùng lại.", "Xong sẽ hiện mã chia sẻ (<code>SG2…</code>) và tự sao chép. Dán vào ô phía trên rồi bấm Tải, hoặc gửi cho bạn bè."],
+    notes: "Công cụ chỉ chụp màn hình và chạm qua ADB — chỉ bấm Tướng, Chiến pháp, Đội hình và Quay lại; không đọc bộ nhớ, không sửa tệp trò chơi. Công cụ chưa được ký số nên Windows có thể cảnh báo \"Windows protected your PC\": chọn \"More info\" → \"Run anyway\". Mới thử trên MuMu; giả lập khác và giao diện tiếng Trung phồn thể chưa thử — có lỗi xin báo lại.",
+    oldBrowser: "Trình duyệt này quá cũ, không đọc được mã chia sẻ. Hãy cập nhật Chrome, Edge, Firefox hoặc Safari (16.4 trở lên).",
+    noRelease: "(công cụ xuất chưa được tải lên)",
+    title: 'Chia sẻ Tướng & Chiến pháp', sub: 'Dán mã từ công cụ xuất để xem tướng và chiến pháp của người khác, xếp đội rồi chia sẻ liên kết.',
+    codePh: 'Dán mã chia sẻ: tướng & chiến pháp (SG…) hoặc đội hình (SGT1…)', load: 'Tải', setMine: 'Đặt là của tôi',
+    setMineTip: 'Khi xem đội hình của người khác, tướng và chiến pháp bạn chưa có sẽ được đánh dấu', copyRoster: 'Sao chép liên kết',
+    tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình',
+    all: 'Tất cả', wei: 'Ngụy', shu: 'Thục', wu: 'Ngô', qun: 'Quần', allQuality: 'Mọi phẩm chất', q4: 'Cam', q3: 'Tím', allTypes: 'Mọi loại',
+    ownedOnly: 'Chỉ đã có', showAll: 'Hiện tất cả', noImage: 'Không có ảnh',
+    noHeroes: 'Không có tướng phù hợp', noTactics: 'Không có chiến pháp phù hợp', noMatch: 'Không có mục phù hợp',
+    viewing: 'Đang xem: ', mineWord: 'của tôi', othersWord: 'của người khác', counts: ' — {h} tướng, {t} chiến pháp',
+    nothingLoaded: 'Chưa tải mã. Đang hiện toàn bộ tướng và chiến pháp.', mineCounts: 'Của tôi: {h} tướng, {t} chiến pháp',
+    teamTitlePh: 'Tên bộ đội hình (vd: Khai hoang)', copyTeams: 'Sao chép liên kết đội hình', clear: 'Xóa hết',
+    legendMine: 'Nền đỏ = tôi chưa có; viền đỏ = dùng trùng. Bấm vào ô để đổi.',
+    legendNoMine: 'Viền đỏ = dùng trùng. Bấm "Đặt là của tôi" ở trên để đánh dấu những gì bạn chưa có.',
+    teamN: 'Đội {n}', lead: 'Chủ tướng', vice: 'Phó tướng', addTactic: '+ Chiến pháp',
+    noFormation: 'Chưa chọn trận hình', front: 'Hàng trước', back: 'Hàng sau', loadedTeams: 'Đã tải, kèm {n} đội (xem thẻ Đội hình).',
+    pickHero: 'Chọn tướng', pickTactic: 'Chọn chiến pháp', search: 'Tìm tên', remove: 'Bỏ', close: 'Đóng',
+    scopeMine: 'Của tôi', scopeView: 'Đang xem', scopeAll: 'Tất cả',
+    loaded: 'Đã tải.', rememberMine: 'Đã lưu là của tôi (chỉ trong trình duyệt này).', copied: 'Đã sao chép liên kết.',
+    copiedTeams: 'Đã sao chép liên kết đội hình.', clipFail: 'Trình duyệt chặn bộ nhớ tạm. Liên kết ở ô phía trên, hãy tự sao chép.',
+    confirmClear: 'Xóa tất cả đội?', hashFail: 'Không đọc được mã trong liên kết: ', season: 'Dữ liệu này thuộc mùa {a}, trang đang dùng mùa {b}; có thể không khớp một số tướng hoặc chiến pháp.',
+    errUnknown: 'Không phải mã chia sẻ: phải bắt đầu bằng SG… (tướng & chiến pháp) hoặc SGT1 (đội hình)', errTRUNCATED: 'Mã chưa đầy đủ, có thể chưa sao chép hết',
+    errBAD_VERSION: 'Mã này mới hơn trang, hãy tải lại trang', errOther: 'Không đọc được mã, có thể chưa sao chép hết',
+    foot: 'Dữ liệu lấy từ client trò chơi; hình ảnh và tên thuộc về nhà phát hành. Trang này không kết nối máy chủ nào — mã được giải trong trình duyệt của bạn.',
+  },
+};
+const LANG_KEY = 'sgroster.lang';
+function pickLang() {
+  try { const s = localStorage.getItem(LANG_KEY); if (I18N[s]) return s; } catch (e) {}
+  for (const l of navigator.languages || [navigator.language || '']) {
+    const x = l.toLowerCase();
+    if (x.startsWith('zh')) return /hans|cn|sg|my/.test(x) ? 'zh-Hans' : 'zh-Hant';
+    if (x.startsWith('vi')) return 'vi';
+    if (x.startsWith('en')) return 'en';
+  }
+  return 'en';
+}
+let lang = pickLang();
+const t = (k, vars) => { const v0 = I18N[lang][k] ?? I18N.en[k] ?? k; return Array.isArray(v0) ? v0 : v0.replace(/\{(\w+)\}/g, (_, v) => vars[v]); };
+const nm = (x) => x.n[lang] || x.n['zh-Hans'];
+const sm = (x) => (x.s && (x.s[lang] || x.s['zh-Hans'])) || '';
+
+// ---------- 資料 ----------
+const C = window.CATALOG;
+const H = Object.fromEntries(C.heroes.map(h => [h.id, h]));
+const T = Object.fromEntries(C.tactics.map(t => [t.id, t]));
+const FM = Object.fromEntries((C.formations || []).map(f => [f.id, f]));
+const typeName = (k) => (C.types[k] && (C.types[k][lang] || C.types[k]['zh-Hans'])) || '';
+const $ = (id) => document.getElementById(id);
+const MINE_KEY = 'sgroster.mine';
+const TEAMS_KEY = 'sgroster.teams';
+
+const state = {
+  view: null, mine: null, teams: blankTeams(), title: '', teamsCode: null,
+  heroFilter: { f: 'all', q: 0, owned: true },
+  tacFilter: { type: 'all', q: 0, owned: true },
+};
+let lastStatus = null;   // 換語系時重畫狀態列
+
+function blankTeams() {
+  return Array.from({ length: 5 }, () => ({ name: '', formation: 0, slots: [0, 1, 2].map(() => ({ hero: 0, tactics: [0, 0] })) }));
+}
+function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+// 狀態列：存「哪個字、要不要紅字」，換語系時能重畫
+function status(key, vars, err, prefix) {
+  lastStatus = key ? { key, vars, err, prefix } : null;
+  const s = $('status');
+  s.textContent = key ? (prefix ? t(prefix) : '') + t(key, vars || {}) : '';
+  s.className = 'status' + (err ? ' err' : '');
+}
+function errKey(e) { return I18N.en['err' + e.message] ? 'err' + e.message : (/^NOT_/.test(e.message) ? 'errUnknown' : 'errOther'); }
+
+async function rosterFrom(code) {
+  const d = await ShareCode.decodeRoster(code);
+  return { code: code.trim(), season: d.season, teams: d.teams || null,
+           heroes: new Map(d.heroes.map(x => [x.id, x])), tactics: new Map(d.tactics.map(x => [x.id, x])) };
+}
+
+function starHtml(n) { return '<span class="stars">' + '●'.repeat(n) + '<i>' + '●'.repeat(Math.max(0, 5 - n)) + '</i></span>'; }
+function metaHtml(own) { return own ? `<span>Lv.${own.level}</span>${starHtml(own.stars)}` : '<span>&nbsp;</span>'; }
+
+function heroTile(h, own, extra = '', attrs = '') {
+  const img = h.img ? `<img src="img/${h.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
+  return `<div class="tile q${h.q} ${extra}" data-id="${h.id}" ${attrs} title="${esc(nm(h))}">${img}
+    <span class="badge">${esc(t(h.f))}</span>
+    <div class="info"><div class="name">${esc(nm(h))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
+}
+function tacTile(x, own, extra = '') {
+  const img = x.img ? `<img src="img/${x.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
+  return `<div class="tile tac q${x.q} ${extra}" data-id="${x.id}" title="${esc(nm(x) + ' — ' + sm(x))}">${img}
+    <span class="type">${esc(typeName(x.type))}</span>
+    <div class="info"><div class="name">${esc(nm(x))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
+}
+
+// 排序：有擁有資料時照等級、星級，否則照品質、編號
+function sortItems(list, owned) {
+  return list.slice().sort((a, b) => {
+    const oa = owned && owned.get(a.id), ob = owned && owned.get(b.id);
+    if (!!oa !== !!ob) return oa ? -1 : 1;
+    if (oa && ob && (ob.level - oa.level || ob.stars - oa.stars)) return ob.level - oa.level || ob.stars - oa.stars;
+    return b.q - a.q || a.id - b.id;
+  });
+}
+
+function chips(el, groups, onChange) {
+  el.innerHTML = groups.map((g, gi) => g.opts.map(o =>
+    `<button class="chip" data-g="${gi}" data-v="${esc(o.v)}" aria-pressed="${g.cur() === o.v}">${esc(o.label)}</button>`).join('')
+    + '<span style="width:10px"></span>').join('');
+  el.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const g = groups[+b.dataset.g]; const o = g.opts.find(o => String(o.v) === b.dataset.v);
+    g.set(o.v); onChange();
+  };
+}
+const qualityOpts = () => [{ v: 0, label: t('allQuality') }, { v: 4, label: t('q4') }, { v: 3, label: t('q3') }];
+const ownedOpts = () => [{ v: true, label: t('ownedOnly') }, { v: false, label: t('showAll') }];
+
+function renderHeroes() {
+  const f = state.heroFilter, own = state.view && state.view.heroes;
+  chips($('heroFilters'), [
+    { opts: ['all', 'wei', 'shu', 'wu', 'qun'].map(v => ({ v, label: t(v) })), cur: () => f.f, set: v => f.f = v },
+    { opts: qualityOpts(), cur: () => f.q, set: v => f.q = v },
+    ...(own ? [{ opts: ownedOpts(), cur: () => f.owned, set: v => f.owned = v }] : []),
+  ], renderHeroes);
+  let list = C.heroes.filter(h => (f.f === 'all' || h.f === f.f) && (!f.q || h.q === f.q));
+  if (own && f.owned) list = list.filter(h => own.has(h.id));
+  list = sortItems(list, own);
+  $('heroGrid').innerHTML = list.length ? list.map(h => heroTile(h, own && own.get(h.id), own && !own.has(h.id) ? 'off' : '')).join('')
+    : `<div class="empty">${t('noHeroes')}</div>`;
+}
+
+function renderTactics() {
+  const f = state.tacFilter, own = state.view && state.view.tactics;
+  chips($('tacFilters'), [
+    { opts: [{ v: 'all', label: t('allTypes') }, ...Object.keys(C.types).map(k => ({ v: k, label: typeName(k) }))], cur: () => f.type, set: v => f.type = v },
+    { opts: qualityOpts(), cur: () => f.q, set: v => f.q = v },
+    ...(own ? [{ opts: ownedOpts(), cur: () => f.owned, set: v => f.owned = v }] : []),
+  ], renderTactics);
+  let list = C.tactics.filter(x => (f.type === 'all' || String(x.type) === f.type) && (!f.q || x.q === f.q));
+  if (own && f.owned) list = list.filter(x => own.has(x.id));
+  list = sortItems(list, own);
+  $('tacGrid').innerHTML = list.length ? list.map(x => tacTile(x, own && own.get(x.id), own && !own.has(x.id) ? 'off' : '')).join('')
+    : `<div class="empty">${t('noTactics')}</div>`;
+}
+
+function renderWho() {
+  const v = state.view, m = state.mine;
+  let s = '';
+  if (v) {
+    const isMine = m && v.code === m.code;
+    s += `${t('viewing')}<b>${t(isMine ? 'mineWord' : 'othersWord')}</b>${t('counts', { h: v.heroes.size, t: v.tactics.size })}`;
+  } else s += t('nothingLoaded');
+  if (m) s += '　｜　' + t('mineCounts', { h: m.heroes.size, t: m.tactics.size });
+  $('who').innerHTML = s;
+  $('setMine').disabled = !v || (m && v.code === m.code);
+  $('copyRoster').disabled = !v;
+}
+
+// ---------- 配隊 ----------
+function teamUsage() {
+  const heroes = new Map(), tacs = new Map();
+  for (const tm of state.teams) for (const s of tm.slots) {
+    if (s.hero) heroes.set(s.hero, (heroes.get(s.hero) || 0) + 1);
+    for (const x of s.tactics) if (x) tacs.set(x, (tacs.get(x) || 0) + 1);
+  }
+  return { heroes, tacs };
+}
+
+function renderTeams() {
+  const m = state.mine, use = teamUsage();
+  $('teamTitle').value = state.title;
+  $('teamLegend').textContent = t(m ? 'legendMine' : 'legendNoMine');
+  $('teams').innerHTML = state.teams.map((tm, ti) => `
+    <div class="team">
+      <div class="row team-head">
+        <input type="text" data-team="${ti}" value="${esc(tm.name)}" placeholder="${esc(t('teamN', { n: ti + 1 }))}">
+        <select data-formation="${ti}" aria-label="formation">
+          <option value="0">${esc(t('noFormation'))}</option>
+          ${(C.formations || []).map(f => `<option value="${f.id}" ${f.id === tm.formation ? 'selected' : ''}>${esc(nm(f))}</option>`).join('')}
+        </select>
+      </div>
+      <div class="slots">${tm.slots.map((s, si) => {
+        const h = s.hero && H[s.hero];
+        const at = `data-pick="hero" data-team="${ti}" data-slot="${si}"`;
+        const head = h
+          ? heroTile(h, m && m.heroes.get(h.id), [m && !m.heroes.has(h.id) ? 'miss' : '', use.heroes.get(h.id) > 1 ? 'dup' : ''].join(' '), at)
+          : `<button class="pick" ${at}>${t(si === 0 ? 'lead' : 'vice')}<br>＋</button>`;
+        const tacs = s.tactics.map((id, k) => {
+          const x = id && T[id];
+          const at2 = `data-pick="tac" data-team="${ti}" data-slot="${si}" data-k="${k}"`;
+          if (!x) return `<button class="tac-btn none" ${at2}>${t('addTactic')}</button>`;
+          const cls = [`q${x.q}`, m && !m.tactics.has(x.id) ? 'miss' : '', use.tacs.get(x.id) > 1 ? 'dup' : ''].join(' ');
+          return `<button class="tac-btn ${cls}" title="${esc(sm(x))}" ${at2}>${esc(nm(x))}</button>`;
+        }).join('');
+        const f = FM[tm.formation];
+        const row = f ? `<div class="pos">${t(f.pattern[si] === 1 ? 'front' : 'back')}</div>` : '';
+        return `<div class="slot">${row}${head}${tacs}</div>`;
+      }).join('')}</div>
+    </div>`).join('');
+}
+
+function saveTeams() { store(TEAMS_KEY, JSON.stringify({ title: state.title, teams: state.teams })); }
+
+let picking = null;
+function openPicker(kind, ti, si, k) {
+  picking = { kind, ti, si, k, scope: state.mine ? 'mine' : (state.view ? 'view' : 'all') };
+  $('pickSearch').value = '';
+  renderPicker();
+  $('picker').showModal();
+  $('pickSearch').focus();
+}
+function renderPicker() {
+  const p = picking, q = $('pickSearch').value.trim().toLowerCase();
+  $('pickTitle').textContent = t(p.kind === 'hero' ? 'pickHero' : 'pickTactic');
+  const scopes = [['mine', 'scopeMine', state.mine], ['view', 'scopeView', state.view], ['all', 'scopeAll', true]].filter(s => s[2]);
+  $('pickScope').innerHTML = scopes.map(([v, key]) => `<button class="chip" data-scope="${v}" aria-pressed="${p.scope === v}">${t(key)}</button>`).join('');
+  const src = p.scope === 'mine' ? state.mine : p.scope === 'view' ? state.view : null;
+  const own = src && (p.kind === 'hero' ? src.heroes : src.tactics);
+  let list = p.kind === 'hero' ? C.heroes : C.tactics;
+  if (own) list = list.filter(x => own.has(x.id));
+  // 搜尋時各語系的名字都比對，貼別的語系的名字也找得到
+  if (q) list = list.filter(x => Object.values(x.n).some(n => n && n.toLowerCase().includes(q)));
+  list = sortItems(list, own);
+  const use = teamUsage(), used = p.kind === 'hero' ? use.heroes : use.tacs;
+  $('pickGrid').innerHTML = list.map(x => (p.kind === 'hero' ? heroTile : tacTile)(x, own && own.get(x.id), used.has(x.id) ? 'off' : '')).join('')
+    || `<div class="empty">${t('noMatch')}</div>`;
+}
+function choose(id) {
+  const p = picking, slot = state.teams[p.ti].slots[p.si];
+  if (p.kind === 'hero') slot.hero = id; else slot.tactics[p.k] = id;
+  saveTeams(); renderTeams();
+}
+
+// ---------- 載入、分享 ----------
+function setHash() {
+  const parts = [];
+  if (state.view) parts.push('r=' + state.view.code);
+  if (state.teamsCode) parts.push('t=' + state.teamsCode);
+  history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname);
+}
+
+async function loadCode(text) {
+  const codes = text.split(/[\s&#]+/).map(s => s.replace(/^[rt]=/, '')).filter(Boolean);
+  let did = false;
+  for (const code of codes) {
+    if (code.startsWith('SGT1')) {
+      const d = await ShareCode.decodeTeams(code);
+      state.title = d.title; state.teams = blankTeams();
+      d.teams.slice(0, 5).forEach((tm, i) => state.teams[i] = tm);
+      state.teamsCode = code; saveTeams(); did = 'teams';
+    } else if (/^SG[12]/.test(code)) {
+      state.view = await rosterFrom(code); did = did || 'roster';
+      // 匯出工具產生的 SG2 帶著當時的編隊：放進配隊分頁
+      if (state.view.teams && state.view.teams.some(tm => tm.slots.some(sl => sl.hero))) {
+        state.title = ''; state.teams = blankTeams();
+        state.view.teams.slice(0, 5).forEach((tm, i) => state.teams[i] = tm);
+        state.teamsCode = null; saveTeams();
+        did = 'rosterTeams';
+      }
+    }
+  }
+  if (!did) throw new Error('NOT_CODE');
+  return did;
+}
+function seasonWarning() {
+  if (state.view && state.view.season !== C.season) { status('season', { a: state.view.season, b: C.season }, true); return true; }
+  return false;
+}
+
+async function copy(text, okKey) {
+  try { await navigator.clipboard.writeText(text); status(okKey); }
+  catch (e) { $('code').value = text; $('code').select(); status('clipFail'); }
+}
+
+function showTab(name) {
+  for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.tab === name);
+  for (const s of ['heroes', 'tactics', 'teams']) $('tab-' + s).hidden = s !== name;
+}
+
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
+  for (const el of document.querySelectorAll('[data-i18n-ph]')) el.placeholder = t(el.dataset.i18nPh);
+  for (const el of document.querySelectorAll('[data-i18n-title]')) el.title = t(el.dataset.i18nTitle);
+  if (lastStatus) status(lastStatus.key, lastStatus.vars, lastStatus.err, lastStatus.prefix);
+}
+
+// 匯出工具放在 GitHub Releases：從 GitHub Pages 的網址推出 repo（owner.github.io/repo/），不寫死
+function releasesUrl() {
+  const m = /^([^.]+)\.github\.io$/.exec(location.hostname);
+  const repo = location.pathname.split('/').filter(Boolean)[0];
+  return m && repo ? `https://github.com/${m[1]}/${repo}/releases/latest` : null;
+}
+function renderHelp() {
+  $('helpSteps').innerHTML = t('steps').map(x => `<li>${x}</li>`).join('');
+  $('helpNotes').textContent = t('notes');
+  const url = releasesUrl();
+  if (url) { $('dlLink').href = url; $('dlLink').hidden = false; }
+  else { $('dlLink').removeAttribute('href'); $('dlLink').title = t('noRelease'); }
+}
+
+function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderTeams(); if ($('picker').open) renderPicker(); }
+
+// ---------- 事件 ----------
+$('langSel').innerHTML = LANGS.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
+$('langSel').value = lang;
+$('langSel').onchange = (e) => { lang = e.target.value; store(LANG_KEY, lang); renderAll(); };
+$('load').onclick = async () => {
+  status(null);
+  try {
+    const did = await loadCode($('code').value);
+    setHash(); renderAll();
+    showTab(did === 'teams' ? 'teams' : 'heroes');
+    if (!seasonWarning()) status(did === 'rosterTeams' ? 'loadedTeams' : 'loaded', { n: state.view.teams.filter(tm => tm.slots.some(sl => sl.hero)).length });
+  } catch (e) { status(errKey(e), null, true); }
+};
+$('setMine').onclick = () => {
+  state.mine = state.view; store(MINE_KEY, state.view.code);
+  status('rememberMine'); renderAll();
+};
+$('copyRoster').onclick = () => copy(location.origin + location.pathname + '#r=' + state.view.code, 'copied');
+$('copyTeams').onclick = async () => {
+  state.teamsCode = await ShareCode.encodeTeams(C.season, state.title, state.teams);
+  setHash();
+  copy(location.origin + location.pathname + '#t=' + state.teamsCode, 'copiedTeams');
+};
+$('clearTeams').onclick = () => {
+  if (confirm(t('confirmClear'))) { state.teams = blankTeams(); state.title = ''; state.teamsCode = null; saveTeams(); setHash(); renderTeams(); }
+};
+$('teamTitle').oninput = (e) => { state.title = e.target.value; saveTeams(); };
+$('teams').addEventListener('input', (e) => {
+  if (e.target.matches('input[data-team]')) { state.teams[+e.target.dataset.team].name = e.target.value; saveTeams(); }
+});
+$('teams').addEventListener('change', (e) => {
+  if (e.target.matches('select[data-formation]')) {
+    state.teams[+e.target.dataset.formation].formation = +e.target.value; saveTeams(); renderTeams();
+  }
+});
+$('teams').addEventListener('click', (e) => {
+  const el = e.target.closest('[data-pick]'); if (!el) return;
+  openPicker(el.dataset.pick, +el.dataset.team, +el.dataset.slot, +(el.dataset.k || 0));
+});
+document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('[role=tab]'); if (b) showTab(b.dataset.tab); };
+$('pickSearch').oninput = renderPicker;
+$('pickScope').onclick = (e) => { const b = e.target.closest('[data-scope]'); if (b) { picking.scope = b.dataset.scope; renderPicker(); } };
+$('pickGrid').onclick = (e) => { const el = e.target.closest('.tile'); if (el) { choose(+el.dataset.id); $('picker').close(); } };
+$('pickClear').onclick = () => { choose(0); $('picker').close(); };
+$('pickClose').onclick = () => $('picker').close();
+
+// ---------- 啟動 ----------
+if (!('DecompressionStream' in window) || !('CompressionStream' in window)) $('oldBrowser').hidden = false;
+
+(async function init() {
+  const mine = load(MINE_KEY);
+  if (mine) { try { state.mine = await rosterFrom(mine); } catch (e) {} }
+  try { const s = JSON.parse(load(TEAMS_KEY) || 'null'); if (s && s.teams) { state.teams = s.teams; state.title = s.title || ''; } } catch (e) {}
+  const hash = decodeURIComponent(location.hash.slice(1));
+  let did = null;
+  if (hash) {
+    try { did = await loadCode(hash); seasonWarning(); }
+    catch (e) { status(errKey(e), null, true, 'hashFail'); }
+  }
+  if (!state.view && state.mine) state.view = state.mine;
+  $('help').open = !state.view;            // 還沒有任何字串時，先把使用說明打開
+  renderAll();
+  if (did === 'teams') showTab('teams');
+})();
+})();
+</script>
+</body>
+</html>

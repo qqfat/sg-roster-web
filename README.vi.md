@@ -1,0 +1,39 @@
+[繁體中文](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md) | **Tiếng Việt**
+
+# Chia sẻ Tướng & Chiến pháp
+
+Xuất tướng và chiến pháp bạn đang có (kèm cấp và sao) cùng năm đội hình hiện tại thành một dòng chữ để gửi
+cho bạn bè. Dán vào trang web để xem người khác có gì, xếp đội ra sao, hoặc tự xếp đội rồi gửi liên kết.
+
+## Cách dùng
+
+1. Tải `sg-roster-export.exe` (Windows) ở [Releases](../../releases/latest).
+2. Trong giả lập, bật **ADB** và đặt độ phân giải **1600×900 ngang**. Để trò chơi ở bản đồ lớn (hoặc trong thành),
+   đóng mọi cửa sổ.
+3. Chạy exe, mất khoảng 20 giây (đừng chạm vào giả lập), xong sẽ hiện mã chia sẻ (`SG2…`) và tự sao chép.
+4. Mở trang web, dán mã rồi bấm Tải.
+
+Trên trang web có thể:
+
+- Xem tướng, chiến pháp; lọc theo phe, phẩm chất, loại chiến pháp.
+- Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình; bấm "Sao chép liên kết đội hình" để chia sẻ.
+- Bấm "Đặt là của tôi" để lưu mã của mình; khi xem đội hình người khác sẽ đánh dấu tướng, chiến pháp bạn chưa có.
+
+Trang có tiếng Trung phồn thể, giản thể, tiếng Anh và tiếng Việt, tự chọn theo ngôn ngữ trình duyệt; đổi ở góc trên bên phải.
+
+## Riêng tư và an toàn
+
+- Trang không kết nối máy chủ nào; mã được giải trong trình duyệt, mã "của tôi" và đội hình chỉ lưu trong trình duyệt này.
+- Công cụ xuất chỉ chụp màn hình và chạm qua ADB: chỉ bấm Tướng, Chiến pháp, Đội hình, các thẻ đội và Quay lại;
+  không đọc bộ nhớ, không chặn gói tin, không sửa tệp trò chơi.
+- exe chưa được ký số nên Windows có thể cảnh báo "Windows protected your PC": chọn "More info" → "Run anyway".
+- Mỗi exe trong Releases đều kèm SHA-256 (tệp `.sha256`); kiểm tra tệp đã tải bằng `certutil -hashfile sg-roster-export.exe SHA256`.
+
+## Giới hạn
+
+- Ngôn ngữ trò chơi: đã thử tiếng Trung giản thể và tiếng Anh; tiếng Trung phồn thể chắc được nhưng chưa thử;
+  tiếng Việt, tiếng Hàn chưa hỗ trợ.
+- Giả lập: mới thử trên MuMu. Chỉ hỗ trợ 1600×900.
+- Khi trò chơi cập nhật thêm tướng, chiến pháp mới, cần chờ dự án này cập nhật mới nhận ra.
+
+Hình ảnh và tên trong trò chơi thuộc về nhà phát hành. Thành phần bên thứ ba: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
