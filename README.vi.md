@@ -17,7 +17,8 @@ Trên trang web có thể:
 
 - Xem tướng, chiến pháp; lọc theo phe, phẩm chất, loại chiến pháp. Bấm vào để xem thuộc tính (ban đầu, tăng mỗi cấp)
   và hiệu quả chiến pháp, tính như trong trò chơi, chỉnh được cấp và sao.
-- Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình; kéo tướng hoặc chiến pháp để đổi chỗ.
+- Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình (hiện hiệu quả của trận hình và tỷ lệ bị đánh
+  của từng vị trí); kéo tướng hoặc chiến pháp để đổi chỗ.
   "Sao chép liên kết đội hình" và "Sao chép dạng chữ" chỉ chia sẻ đội hình, không kèm danh sách của bạn.
 - Bấm "Đặt là của tôi" để lưu mã của mình; khi xem đội hình người khác sẽ đánh dấu tướng, chiến pháp bạn chưa có.
 - Công trình: tài nguyên, thời gian và điều kiện (cấp công trình, mùa, đại sự thiên hạ) cho từng cấp của mỗi công trình;

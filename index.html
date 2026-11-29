@@ -77,7 +77,10 @@ select, input[type=text], input[type=search] { font: inherit; background: var(--
 .team-head { margin-bottom: 8px; flex-wrap: nowrap; }
 .team-head input { flex: 1; font-weight: 600; }
 .team-head select { max-width: 45%; }
-.pos { font-size: 11px; color: var(--muted); text-align: center; }
+.pos { font-size: 11px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fm-desc { font-size: 12px; line-height: 1.6; color: var(--muted); background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 4px 8px; margin: -2px 0 8px; }
+.fm-desc .num { color: var(--gold); font-weight: 600; }
 .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .slot { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .slot .tile { cursor: pointer; user-select: none; -webkit-user-select: none; }
@@ -657,6 +660,7 @@ function renderTeams() {
           ${(C.formations || []).map(f => `<option value="${f.id}" ${f.id === tm.formation ? 'selected' : ''}>${esc(nm(f))}</option>`).join('')}
         </select>
       </div>
+      ${formationDescHtml(FM[tm.formation])}
       <div class="slots">${tm.slots.map((s, si) => {
         const h = s.hero && H[s.hero];
         const at = `data-pick="hero" data-team="${ti}" data-slot="${si}" data-drop="hero"`;
@@ -675,10 +679,20 @@ function renderTeams() {
                + `<button class="tib" data-info="tac:${x.id}" title="${esc(t('info'))}">i</button></div>`;
         }).join('');
         const f = FM[tm.formation];
-        const row = f ? `<div class="pos">${t(f.pattern[si] === 1 ? 'front' : 'back')}</div>` : '';
+        const beat = f && f.beat ? ` · ${f.beat[si]}%` : '';
+        const row = f ? `<div class="pos" title="${f && f.beat ? esc(txt(C.beatName)) : ''}">${t(f.pattern[si] === 1 ? 'front' : 'back')}${beat}</div>` : '';
         return `<div class="slot">${row}${head}${tacs}</div>`;
       }).join('')}</div>
     </div>`).join('');
+}
+// 陣型能力（遊戲陣型視窗的說明文字，數字已在 build_web 填好）
+function formationDescHtml(f) {
+  if (!f || !f.d) return '';
+  const s = esc(txt(f.d)).replace(/([A-Za-z])\{hl\}/g, '$1 {hl}')      // 英文文字表有一句少了空白（by{0}）
+    .replace(/\{hl\}/g, '<b class="num">').replace(/\{dim\}/g, '<b class="dim">').replace(/\{\/\}/g, '</b>')
+    .replace(/\r?\n/g, '<br>');
+  const beat = f.beat ? `<br>${esc(txt(C.beatName) + t('colon'))}${f.beat.map(b => `<b class="num">${b}%</b>`).join(' / ')}` : '';
+  return `<div class="fm-desc">${s}${beat}</div>`;
 }
 
 function saveTeams() { store(TEAMS_KEY, JSON.stringify({ title: state.title, teams: state.teams })); }
