@@ -46,8 +46,8 @@ select, input[type=text], input[type=search] { font: inherit; background: var(--
   border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; min-width: 0; }
 .status { font-size: 13px; color: var(--muted); min-height: 1.5em; }
 .status.err { color: var(--bad); }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 14px; }
-.tabs button { border-radius: 8px 8px 0 0; border-bottom: none; background: transparent; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-top: 14px; overflow-x: auto; scrollbar-width: none; }
+.tabs button { border-radius: 8px 8px 0 0; border-bottom: none; background: transparent; flex: none; white-space: nowrap; }
 .tabs button[aria-selected="true"] { background: var(--panel); border-color: var(--line); font-weight: 600; }
 .who { font-size: 14px; }
 .who b { color: var(--gold); }
@@ -116,7 +116,7 @@ dialog .tile:hover { outline: 2px solid var(--gold); }
 .attr small { color: var(--muted); }
 .skill { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin-top: 10px; }
 .skill h3 { margin: 0 0 4px; font-size: 16px; }
-.skill .desc { line-height: 1.7; margin-top: 6px; }
+.skill .desc { line-height: 1.7; margin-top: 6px; white-space: pre-line; }
 .desc .num { color: var(--gold); font-weight: 600; }
 .desc .dim { color: var(--muted); }
 .desc .hl { color: var(--orange); }
@@ -145,6 +145,29 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
   border-radius: 999px; padding: 6px 14px; }
 .dl:not([href]) { opacity: .5; cursor: default; }
 .banner { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 14px; }
+/* 資料（建築、武將經驗） */
+.bld-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+.bld-group .legend { min-width: 4em; }
+.data-head h2 { margin: 0 0 2px; font-size: 20px; }
+.data-head .dt-sub { margin-top: 2px; }
+.calc { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.total { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 14px; }
+.total b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.tbl-scroll { max-height: 70vh; overflow: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
+table.dt { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
+table.dt th, table.dt td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+table.dt th { position: sticky; top: 0; z-index: 1; background: var(--panel); color: var(--muted); font-weight: 600; }
+table.dt .l { text-align: left; }
+table.dt td.req { white-space: normal; min-width: 220px; }
+table.dt tr.in td { background: var(--gold-soft); }
+table.dt tr.lock td { color: var(--muted); }
+table.dt td.chg { color: var(--gold); font-weight: 600; }
+.cond.hl { border-color: var(--gold); }
+.cond { display: inline-block; font: inherit; font-size: 12px; line-height: 1.6; padding: 0 8px; margin: 1px 2px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg); color: inherit; }
+button.cond { cursor: pointer; }
+button.cond:hover { border-color: var(--gold); }
+.cond.sc { border-color: var(--purple); }
 @media (max-width: 520px) {
   .grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
   .teams { grid-template-columns: 1fr; }
@@ -161,13 +184,13 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 </header>
 <main>
   <div class="banner" id="oldBrowser" hidden data-i18n="oldBrowser"></div>
-  <details class="help" id="help">
+  <details class="help share" id="help">
     <summary data-i18n="helpTitle"></summary>
     <a class="dl" id="dlLink" target="_blank" rel="noopener" data-i18n="download"></a>
     <ol id="helpSteps"></ol>
     <p class="note" id="helpNotes"></p>
   </details>
-  <section class="panel">
+  <section class="panel share">
     <textarea id="code" data-i18n-ph="codePh"></textarea>
     <div class="row" style="margin-top:8px">
       <button class="primary" id="load" data-i18n="load"></button>
@@ -182,6 +205,8 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
     <button role="tab" data-tab="heroes" aria-selected="true" data-i18n="tabHeroes"></button>
     <button role="tab" data-tab="tactics" aria-selected="false" data-i18n="tabTactics"></button>
     <button role="tab" data-tab="teams" aria-selected="false" data-i18n="tabTeams"></button>
+    <button role="tab" data-tab="buildings" aria-selected="false" data-i18n="tabBuildings"></button>
+    <button role="tab" data-tab="exp" aria-selected="false" data-i18n="tabHeroExp"></button>
   </nav>
 
   <section id="tab-heroes">
@@ -203,6 +228,13 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
       <p class="legend" id="teamLegend"></p>
     </div>
     <div class="teams" id="teams"></div>
+  </section>
+  <section id="tab-buildings" hidden>
+    <div class="panel" id="bldList"></div>
+    <div class="panel" id="bldBody"></div>
+  </section>
+  <section id="tab-exp" hidden>
+    <div class="panel" id="expBody"></div>
   </section>
 
   <p class="foot" data-i18n="foot"></p>
@@ -233,6 +265,8 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 const LANGS = [['zh-Hant', '繁體中文'], ['zh-Hans', '简体中文'], ['en', 'English'], ['vi', 'Tiếng Việt']];
 const I18N = {
   'zh-Hant': {
+    heroLevel: "武將等級",
+    attrNote: "等級屬性（不含配點），每級成長寫在下方",
     copyTeams: "複製編隊連結",
     copyTeamsText: "複製文字版",
     copiedText: "已複製編隊文字和連結。",
@@ -255,7 +289,15 @@ const I18N = {
     notes: "匯出工具只用 ADB 截圖和模擬點擊，只會按武將、戰法、編隊和返回，不讀記憶體、不改遊戲檔案。它沒有程式碼簽章，Windows 可能跳出「已保護您的電腦」，按「其他資訊」→「仍要執行」。目前在 MuMu 上測過；其他模擬器、繁中介面還沒實測，有問題請回報。",
     oldBrowser: "這個瀏覽器太舊，讀不了分享字串。請更新到最新版的 Chrome、Edge、Firefox 或 Safari（16.4 以上）。",
     noRelease: "（匯出工具還沒放上來）",
-    title: '武將戰法分享', sub: '貼上匯出工具產生的字串，看別人有哪些武將、戰法；排好配隊後把連結分享出去。',
+    tabBuildings: '建築', tabHeroExp: '武將經驗', seasonN: '第 {n} 賽季', maxLv: '等級上限', buildReq: '建造條件',
+    noUpgrade: '這個建築建好就是滿級，沒有升級。', fromLv: '目前等級', toLv: '目標等級', total: '合計', time: '時間',
+    req: '前置條件', condChapter: '主線第 {n} 章', condSeason: '第 {n} 賽季起', condWorld: '天下大事「{x}」',
+    bldNote: '數字是設定表的原始值，沒算科技、增益、加速。灰色的等級目前（第 {n} 賽季）還不能升。點前置條件裡的建築可以跳過去。',
+    tUnits: ['天', '小時', '分', '秒'], tSep: '', colon: '：',
+    opens: '開放', viewCost: '升級消耗', viewFx: '建築效果', canBuild: '可建造', fxNote: '效果是升到那一級後的數值，金色是這一級有變的。',
+    expTo: '升到這一級', expCum: '從 1 級累計', troopCap: '帶兵上限', palaceNeed: '所需{b}等級', expNeed: '需要經驗',
+    expNote: '經驗取自設定表；武將等級上限由{b}等級決定。',
+    title: '武將戰法分享', sub: '貼上匯出工具產生的字串，看別人有哪些武將、戰法；排好配隊後把連結分享出去。也查得到建築升級的資源、時間和武將升級經驗。',
     codePh: '貼上分享字串：武將戰法（SG…）或配隊（SGT1…）', load: '載入', setMine: '設為我的',
     setMineTip: '之後看別人的配隊時，會標出你沒有的武將、戰法', copyRoster: '複製這份的連結',
     tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊',
@@ -279,6 +321,8 @@ const I18N = {
     foot: '資料取自遊戲客戶端，圖片和名稱版權屬於遊戲公司。這個網頁不連到任何伺服器，字串只在你的瀏覽器裡解開。',
   },
   'zh-Hans': {
+    heroLevel: "武将等级",
+    attrNote: "等级属性（不含加点），每级成长写在下方",
     copyTeams: "复制编队链接",
     copyTeamsText: "复制文字版",
     copiedText: "已复制编队文字和链接。",
@@ -301,7 +345,15 @@ const I18N = {
     notes: "导出工具只用 ADB 截图和模拟点击，只会点武将、战法、编队和返回，不读内存、不改游戏文件。它没有代码签名，Windows 可能弹出「已保护你的电脑」，点「更多信息」→「仍要运行」。目前在 MuMu 上测试过；其他模拟器、繁中界面还没实测，有问题请反馈。",
     oldBrowser: "这个浏览器太旧，读不了分享字符串。请更新到最新版的 Chrome、Edge、Firefox 或 Safari（16.4 以上）。",
     noRelease: "（导出工具还没上传）",
-    title: '武将战法分享', sub: '粘贴导出工具生成的字符串，查看别人拥有的武将、战法；排好配队后把链接分享出去。',
+    tabBuildings: '建筑', tabHeroExp: '武将经验', seasonN: '第 {n} 赛季', maxLv: '等级上限', buildReq: '建造条件',
+    noUpgrade: '这个建筑建好就是满级，没有升级。', fromLv: '当前等级', toLv: '目标等级', total: '合计', time: '时间',
+    req: '前置条件', condChapter: '主线第 {n} 章', condSeason: '第 {n} 赛季起', condWorld: '天下大事「{x}」',
+    bldNote: '数字是配置表的原始值，没算科技、增益、加速。灰色的等级当前（第 {n} 赛季）还不能升。点前置条件里的建筑可以跳过去。',
+    tUnits: ['天', '小时', '分', '秒'], tSep: '', colon: '：',
+    opens: '开放', viewCost: '升级消耗', viewFx: '建筑效果', canBuild: '可建造', fxNote: '效果是升到那一级后的数值，金色是这一级有变化的。',
+    expTo: '升到这一级', expCum: '从 1 级累计', troopCap: '带兵上限', palaceNeed: '所需{b}等级', expNeed: '需要经验',
+    expNote: '经验取自配置表；武将等级上限由{b}等级决定。',
+    title: '武将战法分享', sub: '粘贴导出工具生成的字符串，查看别人拥有的武将、战法；排好配队后把链接分享出去。也能查建筑升级的资源、时间和武将升级经验。',
     codePh: '粘贴分享字符串：武将战法（SG…）或配队（SGT1…）', load: '载入', setMine: '设为我的',
     setMineTip: '之后查看别人的配队时，会标出你没有的武将、战法', copyRoster: '复制这份的链接',
     tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队',
@@ -325,6 +377,8 @@ const I18N = {
     foot: '数据取自游戏客户端，图片和名称版权属于游戏公司。这个网页不连接任何服务器，字符串只在你的浏览器里解开。',
   },
   en: {
+    heroLevel: "Hero level",
+    attrNote: "Attributes at this level (without allocated points); growth per level below",
     copyTeams: "Copy team link",
     copyTeamsText: "Copy as text",
     copiedText: "Team text and link copied.",
@@ -347,7 +401,15 @@ const I18N = {
     notes: "The tool only takes screenshots and taps through ADB — it only presses General, Tactic, Formation and Back. It does not read memory or modify game files. It is not code-signed, so Windows may show \"Windows protected your PC\": choose \"More info\" → \"Run anyway\". Tested on MuMu so far; other emulators and the Traditional Chinese UI are untested — please report problems.",
     oldBrowser: "This browser is too old to read share codes. Please update to a recent Chrome, Edge, Firefox or Safari (16.4+).",
     noRelease: "(the export tool has not been uploaded yet)",
-    title: 'Hero & Tactic Share', sub: 'Paste a code from the export tool to see someone\'s heroes and tactics, then build teams and share the link.',
+    tabBuildings: 'Buildings', tabHeroExp: 'Hero EXP', seasonN: 'Season {n}', maxLv: 'Max level', buildReq: 'Build requirements',
+    noUpgrade: 'This building is complete once built; it has no upgrades.', fromLv: 'Current level', toLv: 'Target level', total: 'Total', time: 'Time',
+    req: 'Requirements', condChapter: 'Main story chapter {n}', condSeason: 'From season {n}', condWorld: 'World event: {x}',
+    bldNote: 'Raw numbers from the game data, without research, buffs or speed-ups. Grey levels can\'t be reached yet this season (season {n}). Click a building in the requirements to jump to it.',
+    tUnits: ['d', 'h', 'm', 's'], tSep: ' ', colon: ': ',
+    opens: 'Unlocks', viewCost: 'Upgrade cost', viewFx: 'Effects', canBuild: 'Can build', fxNote: 'Effects are the values after reaching that level; gold marks the ones that change at that level.',
+    expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop cap', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
+    expNote: 'EXP comes from the game data; the hero level cap depends on the {b} level.',
+    title: 'Hero & Tactic Share', sub: 'Paste a code from the export tool to see someone\'s heroes and tactics, then build teams and share the link. Building upgrade costs and hero EXP are here too.',
     codePh: 'Paste a share code: roster (SG…) or teams (SGT1…)', load: 'Load', setMine: 'Set as mine',
     setMineTip: 'When viewing other people\'s teams, heroes and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
     tabHeroes: 'Heroes', tabTactics: 'Tactics', tabTeams: 'Teams',
@@ -371,6 +433,8 @@ const I18N = {
     foot: 'Data comes from the game client; images and names belong to the game\'s publisher. This page talks to no server — codes are decoded in your browser.',
   },
   vi: {
+    heroLevel: "Cấp tướng",
+    attrNote: "Thuộc tính theo cấp (chưa tính điểm cộng); mức tăng mỗi cấp ở dưới",
     copyTeams: "Sao chép liên kết đội hình",
     copyTeamsText: "Sao chép dạng chữ",
     copiedText: "Đã sao chép đội hình và liên kết.",
@@ -393,7 +457,15 @@ const I18N = {
     notes: "Công cụ chỉ chụp màn hình và chạm qua ADB — chỉ bấm Tướng, Chiến pháp, Đội hình và Quay lại; không đọc bộ nhớ, không sửa tệp trò chơi. Công cụ chưa được ký số nên Windows có thể cảnh báo \"Windows protected your PC\": chọn \"More info\" → \"Run anyway\". Mới thử trên MuMu; giả lập khác và giao diện tiếng Trung phồn thể chưa thử — có lỗi xin báo lại.",
     oldBrowser: "Trình duyệt này quá cũ, không đọc được mã chia sẻ. Hãy cập nhật Chrome, Edge, Firefox hoặc Safari (16.4 trở lên).",
     noRelease: "(công cụ xuất chưa được tải lên)",
-    title: 'Chia sẻ Tướng & Chiến pháp', sub: 'Dán mã từ công cụ xuất để xem tướng và chiến pháp của người khác, xếp đội rồi chia sẻ liên kết.',
+    tabBuildings: 'Công trình', tabHeroExp: 'Kinh nghiệm tướng', seasonN: 'Mùa {n}', maxLv: 'Cấp tối đa', buildReq: 'Điều kiện xây',
+    noUpgrade: 'Công trình này xây xong là tối đa, không nâng cấp.', fromLv: 'Cấp hiện tại', toLv: 'Cấp mục tiêu', total: 'Tổng', time: 'Thời gian',
+    req: 'Điều kiện', condChapter: 'Chương {n} cốt truyện chính', condSeason: 'Từ mùa {n}', condWorld: 'Đại sự thiên hạ: {x}',
+    bldNote: 'Số liệu gốc trong dữ liệu game, chưa tính khoa học, tăng cường hay tăng tốc. Cấp màu xám chưa thể nâng ở mùa hiện tại (mùa {n}). Bấm vào công trình trong điều kiện để chuyển tới.',
+    tUnits: [' ngày', ' giờ', ' phút', ' giây'], tSep: ' ', colon: ': ',
+    opens: 'Mở khóa', viewCost: 'Chi phí nâng cấp', viewFx: 'Hiệu quả', canBuild: 'Có thể xây', fxNote: 'Hiệu quả là giá trị sau khi lên cấp đó; màu vàng là giá trị thay đổi ở cấp đó.',
+    expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Giới hạn binh', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
+    expNote: 'Kinh nghiệm lấy từ dữ liệu game; giới hạn cấp tướng phụ thuộc cấp {b}.',
+    title: 'Chia sẻ Tướng & Chiến pháp', sub: 'Dán mã từ công cụ xuất để xem tướng và chiến pháp của người khác, xếp đội rồi chia sẻ liên kết. Có cả chi phí nâng cấp công trình và kinh nghiệm tướng.',
     codePh: 'Dán mã chia sẻ: tướng & chiến pháp (SG…) hoặc đội hình (SGT1…)', load: 'Tải', setMine: 'Đặt là của tôi',
     setMineTip: 'Khi xem đội hình của người khác, tướng và chiến pháp bạn chưa có sẽ được đánh dấu', copyRoster: 'Sao chép liên kết',
     tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình',
@@ -447,6 +519,8 @@ const state = {
   view: null, mine: null, teams: blankTeams(), title: '', teamsCode: null,
   heroFilter: { f: 'all', q: 0, owned: true },
   tacFilter: { type: 'all', q: 0, owned: true },
+  bld: { id: (C.buildings && C.buildings[0] && C.buildings[0].id) || 0, from: null, to: null },
+  exp: { from: 1, to: null },
 };
 let lastStatus = null;   // 換語系時重畫狀態列
 
@@ -673,9 +747,113 @@ async function copy(text, okKey) {
   catch (e) { $('code').value = text; $('code').select(); status('clipFail'); }
 }
 
+// ---------- 資料：建築、武將經驗 ----------
+const txt = (o) => (o && (o[lang] || o['zh-Hans'])) || '';
+const fmtN = (n) => Number(n).toLocaleString('en-US');
+const fmtV = (v) => v == null ? '' : typeof v === 'number' ? fmtN(v) : String(v);   // 效果值：數字或「+1.0%」這種字
+function fmtTime(s) {
+  if (!s) return '0';
+  const u = t('tUnits'), out = [];
+  [86400, 3600, 60, 1].forEach((k, i) => { const v = Math.floor(s / k); s -= v * k; if (v) out.push(v + u[i]); });
+  return out.join(t('tSep'));
+}
+// 照遊戲 Cfg.GetScenarioCfg：從目前賽季往前找第一個有設定的
+function seasonCfg(tbl, season) {
+  for (let i = season; i >= 1; i--) if (tbl[i] != null) return tbl[i];
+  return null;
+}
+function condHtml(q) {
+  if (q[0] === 'b') return `<button class="cond" data-bt="${q[1]}">${esc(txt(C.btypes[q[1]]))} Lv.${q[2]}</button>`;
+  if (q[0] === 'ch') return `<span class="cond">${esc(t('condChapter', { n: q[1] }))}</span>`;
+  if (q[0] === 'sc') return `<span class="cond sc">${esc(t('condSeason', { n: q[1] }))}</span>`;
+  if (q[0] === 'wt') return `<span class="cond">${esc(t('condWorld', { x: txt(q[1]) }))}</span>`;
+  return '';
+}
+function lvOptions(lo, hi, cur) {
+  let s = '';
+  for (let i = lo; i <= hi; i++) s += `<option value="${i}"${i === cur ? ' selected' : ''}>Lv.${i}</option>`;
+  return s;
+}
+
+function renderBuildings() {
+  const BT = C.buildings || [];
+  if (!BT.length) return;
+  const s = state.bld, b = BT.find(x => x.id === s.id) || BT[0];
+  const groups = {};
+  for (const x of BT) (groups[x.tab] = groups[x.tab] || []).push(x);
+  $('bldList').innerHTML = Object.keys(groups).map(g => `<div class="bld-group"><span class="legend">${esc(txt(C.btabs[g]))}</span>`
+    + groups[g].map(x => `<button class="chip" data-bid="${x.id}" aria-pressed="${x.id === b.id}">${esc(nm(x))}</button>`).join('') + '</div>').join('');
+
+  const seasons = Object.keys(b.max).map(Number).sort((x, y) => x - y);
+  const top = Math.max(...seasons.map(k => b.max[k]));
+  let html = `<div class="data-head"><h2>${esc(nm(b))}</h2><div class="dt-sub">${esc(txt(b.d))}</div>`;
+  if (top > 1) html += `<div class="dt-sub">${esc(t('maxLv') + t('colon'))}${seasons.map(k => `${esc(t('seasonN', { n: k }))} ${b.max[k]}`).join(' · ')}</div>`;
+  if (b.u.length) html += `<div class="dt-sub">${esc(t('buildReq') + t('colon'))}${b.u.map(condHtml).join('')}</div>`;
+  html += '</div>';
+  if (!b.lv.length) { $('bldBody').innerHTML = html + `<p class="legend">${esc(t('noUpgrade'))}</p>`; return; }
+
+  const cur = seasonCfg(b.max, C.season) || top, lo = b.lv[0].l - 1, hi = b.lv[b.lv.length - 1].l;
+  const from = Math.min(Math.max(s.from ?? lo, lo), hi - 1);
+  const to = Math.min(Math.max(s.to ?? Math.min(cur, hi), from + 1), hi);
+  const used = C.res.map((r, i) => b.lv.some(row => row.c[i])).map((u, i) => u ? i : -1).filter(i => i >= 0);
+  const sum = used.map(() => 0); let time = 0;
+  for (const row of b.lv) if (row.l > from && row.l <= to) { used.forEach((ri, k) => sum[k] += row.c[ri]); time += row.t; }
+  html += `<div class="calc"><label>${esc(t('fromLv'))} <select data-bl="from">${lvOptions(lo, hi - 1, from)}</select></label>
+    <label>${esc(t('toLv'))} <select data-bl="to">${lvOptions(from + 1, hi, to)}</select></label></div>
+    <div class="total"><span>${esc(t('total') + t('colon'))}</span>${used.map((ri, k) => `<span>${esc(txt(C.res[ri].n))} <b>${fmtN(sum[k])}</b></span>`).join('')}
+    <span>${esc(t('time'))} <b>${esc(fmtTime(time))}</b></span></div>`;
+  // 「開放」欄：不常變的效果（例如武將等級上限）、軍備／裝備／士兵這類文字、這一級起可以建造的建築
+  const fx = b.fx || [], view = fx.length && s.view === 'fx' ? 'fx' : 'cost';
+  const opens = (row, i) => {
+    const out = fx.filter(f => f.r && f.c[i]).map(f => `<span class="cond hl">${esc(txt(f.n))} ${esc(fmtV(f.v[i]))}</span>`);
+    const texts = (row.o || []).map(txt);
+    for (const x of texts) out.push(`<span class="cond hl">${esc(x)}</span>`);
+    for (const y of C.buildings) if (y.u.some(q => q[0] === 'b' && q[1] === b.type && q[2] === row.l) && !texts.some(x => x.includes(nm(y))))
+      out.push(`<button class="cond" data-bid="${y.id}">${esc(t('canBuild'))} ${esc(nm(y))}</button>`);
+    return out.join('');
+  };
+  if (fx.length) html += `<div class="row" style="margin-top:10px">${['cost', 'fx'].map(v =>
+    `<button class="chip" data-view="${v}" aria-pressed="${view === v}">${esc(t(v === 'cost' ? 'viewCost' : 'viewFx'))}</button>`).join('')}</div>`;
+  const head = view === 'cost'
+    ? used.map(ri => `<th>${esc(txt(C.res[ri].n))}</th>`).join('') + `<th>${esc(t('time'))}</th><th class="l">${esc(t('req'))}</th>`
+    : fx.map(f => `<th>${esc(txt(f.n))}</th>`).join('');
+  const cells = (row, i) => view === 'cost'
+    ? used.map(ri => `<td>${row.c[ri] ? fmtN(row.c[ri]) : ''}</td>`).join('') + `<td>${esc(fmtTime(row.t))}</td><td class="l req">${row.r.map(condHtml).join('')}</td>`
+    : fx.map(f => `<td class="${f.c[i] ? 'chg' : ''}">${esc(fmtV(f.v[i]))}</td>`).join('');
+  const anyOpen = b.lv.some((row, i) => opens(row, i));
+  html += `<div class="tbl-scroll"><table class="dt"><thead><tr><th class="l">${esc(t('level'))}</th>${head}${anyOpen ? `<th class="l">${esc(t('opens'))}</th>` : ''}</tr></thead><tbody>`
+    + b.lv.map((row, i) => `<tr class="${row.l > from && row.l <= to ? 'in' : ''}${row.l > cur ? ' lock' : ''}"><td class="l">Lv.${row.l}</td>`
+      + cells(row, i) + (anyOpen ? `<td class="l req">${opens(row, i)}</td>` : '') + '</tr>').join('')
+    + `</tbody></table></div><p class="legend">${esc(t('bldNote', { n: C.season }))}${view === 'fx' ? ' ' + esc(t('fxNote')) : ''}</p>`;
+  $('bldBody').innerHTML = html;
+}
+
+function renderHeroExp() {
+  const E = C.heroExp || [];
+  if (!E.length) return;
+  const N = E.length, s = state.exp, palace = txt(C.btypes[Math.floor(C.palaceId / 100)]);
+  const cum = []; E.reduce((a, v, i) => (cum[i] = a + v), 0);        // cum[i] = 1 級升到 i+1 級的總經驗
+  const needPalace = (L) => { const i = C.palaceHeroMax.findIndex(m => m >= L); return i < 0 ? '' : i + 1; };
+  const from = Math.min(Math.max(s.from, 1), N - 1), to = Math.min(Math.max(s.to ?? N, from + 1), N);
+  let html = `<div class="data-head"><h2>${esc(t('tabHeroExp'))}</h2><div class="dt-sub">${esc(t('expNote', { b: palace }))}</div></div>
+    <div class="calc"><label>${esc(t('fromLv'))} <select data-el="from">${lvOptions(1, N - 1, from)}</select></label>
+    <label>${esc(t('toLv'))} <select data-el="to">${lvOptions(from + 1, N, to)}</select></label></div>
+    <div class="total"><span>${esc(t('expNeed'))} <b>${fmtN(cum[to - 1] - cum[from - 1])}</b></span>
+    <span>${esc(t('palaceNeed', { b: palace }))} <b>Lv.${needPalace(to)}</b></span></div>`;
+  html += `<div class="tbl-scroll"><table class="dt"><thead><tr><th class="l">${esc(t('level'))}</th><th>${esc(t('expTo'))}</th>
+    <th>${esc(t('expCum'))}</th><th>${esc(t('troopCap'))}</th><th>${esc(t('palaceNeed', { b: palace }))}</th></tr></thead><tbody>`
+    + E.map((v, i) => `<tr class="${i + 1 > from && i + 1 <= to ? 'in' : ''}"><td class="l">Lv.${i + 1}</td><td>${v ? fmtN(v) : ''}</td>
+      <td>${fmtN(cum[i])}</td><td>${fmtN(C.heroTroops[i])}</td><td>${needPalace(i + 1)}</td></tr>`).join('')
+    + '</tbody></table></div>';
+  $('expBody').innerHTML = html;
+}
+
+const DATA_TABS = ['buildings', 'exp'];
 function showTab(name) {
   for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.tab === name);
-  for (const s of ['heroes', 'tactics', 'teams']) $('tab-' + s).hidden = s !== name;
+  for (const s of ['heroes', 'tactics', 'teams', ...DATA_TABS]) $('tab-' + s).hidden = s !== name;
+  // 建築、經驗跟分享字串無關，把字串框和說明收起來
+  for (const el of document.querySelectorAll('.share')) el.hidden = DATA_TABS.includes(name);
 }
 
 function applyLang() {
@@ -720,7 +898,7 @@ function skillDescHtml(sid, lv, star) {
   if (!sk) return '';
   let tpl = sk.d, ps = sk.p, st = star;
   if (sk.sd) for (let i = 1; i <= star; i++) if (sk.sd[i]) { tpl = sk.sd[i].d; ps = sk.sd[i].p; st = i; }
-  let txt = esc((tpl && (tpl[lang] || tpl['zh-Hans'])) || '');
+  let txt = esc((tpl && (tpl[lang] || tpl['zh-Hans'])) || '').replace(/\r?\n/g, '<br>');
   txt = txt.replace(/\{(\d+)\}/g, (_, k) => `<span class="num">${esc(paramValue(ps[+k], lv, st))}</span>`)
     .replace(/\{dim\}/g, '<span class="dim">').replace(/\{hl\}/g, '<span class="hl">').replace(/\{\/\}/g, '</span>')
     .replace(/\[-(\d+)#\]/g, (_, id) => {
@@ -741,13 +919,33 @@ function castRate(sid, lv, star) {
 function skillBlock(sid, title, lv, star) {
   const sk = C.skills[sid];
   if (!sk) return '';
-  const rate = castRate(sid, lv, star);
   return `<div class="skill"><h3>${esc((sk.n && (sk.n[lang] || sk.n['zh-Hans'])) || '')}</h3>
-    <div class="dt-sub">${esc(title)} · ${esc(typeName(sk.t))}${rate ? ' · ' + esc(t('castRate')) + ' ' + rate : ''}</div>
-    <div class="desc">${skillDescHtml(sid, lv, star)}</div>
-    <div class="ctrl"><label>${esc(t('level'))} <input type="range" min="1" max="20" value="${lv}" data-ctl="lv"> <b>${lv}</b></label>
+    <div class="dt-sub">${esc(title)} · ${esc(typeName(sk.t))}<span id="dtRate"></span></div>
+    <div class="desc" id="dtDesc"></div>
+    <div class="ctrl"><label>${esc(t('level'))} <input type="range" min="1" max="20" value="${lv}" data-ctl="lv"> <b id="dtLv"></b></label>
       <span class="stars-pick">${esc(t('starsLbl'))} ${[0, 1, 2, 3, 4, 5].map(n =>
-        `<button data-ctl="star" data-v="${n}" aria-pressed="${n === star}">${n}</button>`).join('')}</span></div></div>`;
+        `<button data-ctl="star" data-v="${n}">${n}</button>`).join('')}</span></div></div>`;
+}
+function heroAttrs(h, lv) {
+  // 遊戲公式 CommonFormula.cal_hero_attr_value：ceil(初始值 + 每級成長 × (等級 − 1))；配點每個玩家不同，不算
+  return C.attrs.map((a, i) => `<div class="attr ${h.m === a.k ? 'main' : ''}">${esc(a.n[lang] || a.n['zh-Hans'])}
+    <b>${Math.ceil(h.a[i][0] + h.a[i][1] * (lv - 1))}</b><small>+${h.a[i][1]}</small>${h.m === a.k ? `<small> · ${esc(t('mainAbility'))}</small>` : ''}</div>`).join('');
+}
+// 只更新會變的部分（數字、說明、按鈕狀態），不重畫滑桿
+function updateDetail() {
+  const d = detailState, body = $('detailBody');
+  const sid = d.kind === 'hero' ? H[d.id].sk : d.id;
+  if (d.kind === 'hero') {
+    body.querySelector('#dtAttrs').innerHTML = heroAttrs(H[d.id], d.hlv);
+    body.querySelector('#dtHlv').textContent = d.hlv;
+  }
+  if (sid && C.skills[sid]) {
+    const rate = castRate(sid, d.lv, d.star);
+    body.querySelector('#dtRate').textContent = rate ? ' · ' + t('castRate') + ' ' + rate : '';
+    body.querySelector('#dtDesc').innerHTML = skillDescHtml(sid, d.lv, d.star);
+    body.querySelector('#dtLv').textContent = d.lv;
+    for (const b of body.querySelectorAll('[data-ctl=star]')) b.setAttribute('aria-pressed', +b.dataset.v === d.star);
+  }
 }
 let detailState = null;
 function ownedOf(kind, id) {
@@ -759,12 +957,11 @@ function renderDetail() {
   let html;
   if (d.kind === 'hero') {
     const h = H[d.id], own = ownedOf('hero', d.id);
-    const attrs = C.attrs.map((a, i) => `<div class="attr ${h.m === a.k ? 'main' : ''}">${esc(a.n[lang] || a.n['zh-Hans'])}
-      <b>${h.a[i][0]}</b><small>+${h.a[i][1]}</small>${h.m === a.k ? `<small> · ${esc(t('mainAbility'))}</small>` : ''}</div>`).join('');
     html = `<div class="dt-head">${h.img ? `<img class="q${h.q}" src="img/${h.img}" alt="">` : ''}<div>
         <h2>${esc(nm(h))}</h2><div class="dt-sub">${esc(t(h.f))} · ${esc(t('q' + h.q))}</div>
         <div class="dt-sub">${own ? esc(t('ownedAs', { l: own.level, s: own.stars })) : esc(t('notOwned'))}</div></div></div>
-      <div class="dt-sub" style="margin-top:10px">${esc(t('attrTitle'))}</div><div class="attrs">${attrs}</div>
+      <div class="ctrl" style="margin-top:10px"><label>${esc(t('heroLevel'))} <input type="range" min="1" max="100" value="${d.hlv}" data-ctl="hlv"> <b id="dtHlv"></b></label></div>
+      <div class="dt-sub">${esc(t('attrNote'))}</div><div class="attrs" id="dtAttrs"></div>
       ${h.sk ? skillBlock(h.sk, t('ownSkill'), d.lv, d.star) : ''}
       <p class="dt-sub">${esc(t('previewNote'))}</p>`;
   } else {
@@ -777,11 +974,13 @@ function renderDetail() {
       <p class="dt-sub">${esc(t('previewNote'))}</p>`;
   }
   $('detailBody').innerHTML = html;
+  updateDetail();
 }
 function openDetail(kind, id) {
   const own = ownedOf(kind, id);
   // 武將自帶戰法的等級沒有讀到，先用滿級；星級用武將的星級
-  detailState = { kind, id, lv: kind === 'tac' && own ? own.level : 20, star: own ? Math.min(own.stars, 5) : 0 };
+  detailState = { kind, id, lv: kind === 'tac' && own ? own.level : 20, star: own ? Math.min(own.stars, 5) : 0,
+                  hlv: kind === 'hero' && own ? Math.min(Math.max(own.level, 1), 100) : 100 };
   renderDetail();
   if (!$('detail').open) $('detail').showModal();
 }
@@ -793,13 +992,27 @@ document.addEventListener('click', (e) => {
   openDetail(kind, +id);
 }, true);
 $('detailBody').addEventListener('input', (e) => {
-  if (e.target.dataset.ctl === 'lv') { detailState.lv = +e.target.value; renderDetail(); $('detailBody').querySelector('[data-ctl=lv]').focus(); }
+  const c = e.target.dataset.ctl;
+  if (c === 'lv') { detailState.lv = +e.target.value; updateDetail(); }
+  if (c === 'hlv') { detailState.hlv = +e.target.value; updateDetail(); }
 });
 $('detailBody').addEventListener('click', (e) => {
   const b = e.target.closest('[data-ctl=star]');
-  if (b) { detailState.star = +b.dataset.v; renderDetail(); }
+  if (b) { detailState.star = +b.dataset.v; updateDetail(); }
 });
 $('detailClose').onclick = () => $('detail').close();
+// 點視窗外面（背景）就關閉：按下和放開都在視窗外才算，拖滑桿拖到外面放開不會誤關
+function closeOnBackdrop(dlg) {
+  let downOutside = false;
+  const outside = (e) => {
+    const r = dlg.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
+  dlg.addEventListener('pointerdown', (e) => { downOutside = e.target === dlg && outside(e); });
+  dlg.addEventListener('click', (e) => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
+}
+closeOnBackdrop($('detail'));
+closeOnBackdrop($('picker'));
 $('heroGrid').addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('hero', +el.dataset.id); });
 $('tacGrid').addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('tac', +el.dataset.id); });
 
@@ -877,7 +1090,7 @@ function teamsText(url) {
   return lines.join('\n');
 }
 
-function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderTeams(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
+function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
 
 // ---------- 事件 ----------
 $('langSel').innerHTML = LANGS.map(([v, label]) => `<option value="${v}">${label}</option>`).join('');
@@ -921,6 +1134,17 @@ $('teams').addEventListener('click', (e) => {
   openPicker(el.dataset.pick, +el.dataset.team, +el.dataset.slot, +(el.dataset.k || 0));
 });
 document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('[role=tab]'); if (b) showTab(b.dataset.tab); };
+function selectBuilding(id) { state.bld = { id, from: null, to: null, view: state.bld.view }; renderBuildings(); }
+$('bldList').onclick = (e) => { const b = e.target.closest('[data-bid]'); if (b) selectBuilding(+b.dataset.bid); };
+$('bldBody').onclick = (e) => {
+  const v = e.target.closest('[data-view]');
+  if (v) { state.bld.view = v.dataset.view; renderBuildings(); return; }
+  const b = e.target.closest('[data-bt], [data-bid]'); if (!b) return;
+  const x = b.dataset.bid ? C.buildings.find(y => y.id === +b.dataset.bid) : C.buildings.find(y => y.type === +b.dataset.bt);
+  if (x) { selectBuilding(x.id); $('bldList').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+};
+$('bldBody').onchange = (e) => { const el = e.target.closest('[data-bl]'); if (el) { state.bld[el.dataset.bl] = +el.value; renderBuildings(); } };
+$('expBody').onchange = (e) => { const el = e.target.closest('[data-el]'); if (el) { state.exp[el.dataset.el] = +el.value; renderHeroExp(); } };
 $('pickSearch').oninput = renderPicker;
 $('pickScope').onclick = (e) => { const b = e.target.closest('[data-scope]'); if (b) { picking.scope = b.dataset.scope; renderPicker(); } };
 $('pickGrid').onclick = (e) => { const el = e.target.closest('.tile'); if (el) { choose(+el.dataset.id); $('picker').close(); } };

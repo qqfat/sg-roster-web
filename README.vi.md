@@ -20,6 +20,11 @@ Trên trang web có thể:
 - Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình; kéo tướng hoặc chiến pháp để đổi chỗ.
   "Sao chép liên kết đội hình" và "Sao chép dạng chữ" chỉ chia sẻ đội hình, không kèm danh sách của bạn.
 - Bấm "Đặt là của tôi" để lưu mã của mình; khi xem đội hình người khác sẽ đánh dấu tướng, chiến pháp bạn chưa có.
+- Công trình: tài nguyên, thời gian và điều kiện (cấp công trình, mùa, đại sự thiên hạ) cho từng cấp của mỗi công trình;
+  chọn cấp hiện tại và cấp mục tiêu để tính tổng. Có cả hiệu quả và mục mở khóa của từng cấp, ví dụ giới hạn cấp tướng,
+  giới hạn cấp chiến pháp, quân bị, nâng phẩm trang bị và công trình có thể xây của Phủ Sở.
+- Kinh nghiệm tướng: kinh nghiệm mỗi cấp, cộng dồn, giới hạn binh, và cấp Phủ Sở cần để lên cấp đó.
+- Số liệu công trình và kinh nghiệm lấy từ dữ liệu game, chưa tính khoa học, tăng cường hay tăng tốc.
 
 Trang có tiếng Trung phồn thể, giản thể, tiếng Anh và tiếng Việt, tự chọn theo ngôn ngữ trình duyệt; đổi ở góc trên bên phải.
 

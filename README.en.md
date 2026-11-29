@@ -22,6 +22,11 @@ On the page you can:
 - Plan teams: five teams, three heroes each with two tactics, plus a formation. Drag heroes or tactics to swap them.
   "Copy team link" and "Copy as text" share only the teams, not your own hero and tactic list.
 - "Set as mine" remembers your own code; other people's teams then mark the heroes and tactics you don't have.
+- Buildings: the resources, time and requirements (building levels, season, world events) for every level of every
+  building. Pick your current and target level to get the total. Each level's effects and unlocks are listed too,
+  such as the Palace's hero level cap, tactic level cap, equipment, gear promotion and newly buildable buildings.
+- Hero EXP: the EXP for each level, the running total, the troop cap, and the Palace level needed to reach it.
+- Building and EXP numbers come from the game data, without research, buffs or speed-ups.
 
 The page is available in Traditional Chinese, Simplified Chinese, English and Vietnamese, picked from your
 browser language; switch at the top right.
