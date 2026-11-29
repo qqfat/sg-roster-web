@@ -96,6 +96,8 @@ select, input[type=text], input[type=search] { font: inherit; background: var(--
 dialog { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink);
   width: min(920px, calc(100vw - 24px)); max-height: calc(100vh - 40px); padding: 12px; }
 dialog::backdrop { background: rgba(0,0,0,.45); }
+#langPick { width: min(460px, calc(100vw - 24px)); }
+#langPickBtns button { flex: 1 1 40%; padding: 10px 12px; font-size: 16px; }
 dialog .grid { max-height: 62vh; overflow: auto; padding-right: 4px; }
 dialog .tile { cursor: pointer; }
 dialog .tile:hover { outline: 2px solid var(--gold); }
@@ -240,6 +242,11 @@ button.cond:hover { border-color: var(--gold); }
   <p class="foot" data-i18n="foot"></p>
 </main>
 
+<dialog id="langPick" aria-labelledby="langPickTitle">
+  <h2 id="langPickTitle" style="margin:0 0 4px;font-size:18px">選擇語言 · 选择语言 · Choose language · Chọn ngôn ngữ</h2>
+  <p class="legend" style="margin:0 0 12px">之後可以在右上角切換 · Change it any time at the top right</p>
+  <div class="row" id="langPickBtns"></div>
+</dialog>
 <dialog id="detail">
   <div id="detailBody"></div>
   <div class="row" style="justify-content:flex-end; margin-top:10px"><button id="detailClose" data-i18n="close"></button></div>
@@ -1168,7 +1175,20 @@ if (!('DecompressionStream' in window) || !('CompressionStream' in window)) $('o
   $('help').open = !state.view;            // 還沒有任何字串時，先把使用說明打開
   renderAll();
   if (did === 'teams') showTab('teams');
+  // 第一次來（還沒選過語言）：先請使用者選語言，依瀏覽器猜的那個標成預設
+  if (!load(LANG_KEY)) {
+    $('langPickBtns').innerHTML = LANGS.map(([v, label]) =>
+      `<button class="${v === lang ? 'primary' : ''}" data-lang="${v}" lang="${v}"${v === lang ? ' autofocus' : ''}>${label}</button>`).join('');
+    $('langPick').showModal();
+  }
 })();
+$('langPickBtns').onclick = (e) => {
+  const b = e.target.closest('[data-lang]'); if (!b) return;
+  lang = b.dataset.lang; store(LANG_KEY, lang); $('langSel').value = lang;
+  $('langPick').close(); renderAll();
+};
+// 按 Esc 關掉：沿用猜的語言，記下來不再問
+$('langPick').addEventListener('cancel', () => { store(LANG_KEY, lang); });
 })();
 </script>
 </body>
