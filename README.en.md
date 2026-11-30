@@ -17,8 +17,9 @@ or plan your own teams and send the link.
 
 On the page you can:
 
-- Browse heroes and tactics, filtered by faction, quality and tactic type. Click one to see its attributes (base and growth
-  per level) and tactic effects, calculated like the game does, with adjustable level and stars.
+- Browse heroes and tactics, filtered by faction, quality, troop type and tactic type. Hero cards show the troop types each
+  hero can use, and Emperor and SP versions carry the same badge as in the game. Click one to see its attributes (base and
+  growth per level) and tactic effects, calculated like the game does, with adjustable level and stars.
 - Plan teams: five teams, three heroes each with two tactics, plus a formation (its bonuses and the targeting rate of
   each position are shown). Drag heroes or tactics to swap them.
   "Copy team link" and "Copy as text" share only the teams, not your own hero and tactic list.

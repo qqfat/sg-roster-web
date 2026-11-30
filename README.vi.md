@@ -15,7 +15,8 @@ cho bạn bè. Dán vào trang web để xem người khác có gì, xếp độ
 
 Trên trang web có thể:
 
-- Xem tướng, chiến pháp; lọc theo phe, phẩm chất, loại chiến pháp. Bấm vào để xem thuộc tính (ban đầu, tăng mỗi cấp)
+- Xem tướng, chiến pháp; lọc theo phe, phẩm chất, binh chủng, loại chiến pháp. Thẻ tướng hiện các binh chủng tướng dùng được;
+  bản Hoàng đế và bản SP có biểu tượng giống trong trò chơi. Bấm vào để xem thuộc tính (ban đầu, tăng mỗi cấp)
   và hiệu quả chiến pháp, tính như trong trò chơi, chỉnh được cấp và sao.
 - Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình (hiện hiệu quả của trận hình và tỷ lệ bị đánh
   của từng vị trí); kéo tướng hoặc chiến pháp để đổi chỗ.

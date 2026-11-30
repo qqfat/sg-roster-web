@@ -64,6 +64,16 @@ select, input[type=text], input[type=search] { font: inherit; background: var(--
   border-radius: 4px; padding: 0 5px; }
 .tile .type { position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px;
   border-radius: 4px; padding: 0 5px; }
+/* 兵種（左下）、皇帝／SP 版本圖示（陣營下面）；圖示是白色，底色固定深色，深淺主題都看得到 */
+.tile .sts { position: absolute; left: 4px; bottom: 52px; display: flex; gap: 2px; padding: 2px;
+  background: rgba(0,0,0,.6); border-radius: 4px; }
+.tile .sts img { width: 16px; height: 16px; aspect-ratio: auto; background: none; }
+.tile img.em { position: absolute; top: 24px; left: 1px; width: 30px; height: 30px; aspect-ratio: auto; background: none; }
+img.st { width: 16px; height: 16px; vertical-align: -3px; background: #3a3530; border-radius: 3px; padding: 1px; }
+.st-list { display: inline-flex; gap: 10px; flex-wrap: wrap; }
+.st-list span { white-space: nowrap; }
+.dt-head img.st { width: 18px; border: 0; border-radius: 3px; }
+.dt-head img.em { width: 40px; height: 40px; border: 0; vertical-align: middle; margin-left: 4px; }
 .tile .info { padding: 4px 6px 6px; }
 .tile .name { font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tile .meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 4px; }
@@ -304,6 +314,7 @@ const I18N = {
     req: '前置條件', condChapter: '主線第 {n} 章', condSeason: '第 {n} 賽季起', condWorld: '天下大事「{x}」',
     bldNote: '數字是設定表的原始值，沒算科技、增益、加速。灰色的等級目前（第 {n} 賽季）還不能升。點前置條件裡的建築可以跳過去。',
     tUnits: ['天', '小時', '分', '秒'], tSep: '', colon: '：',
+    soldierType: '兵種', allSoldier: '全部兵種', emperorVer: '皇帝', spVer: 'SP',
     opens: '開放', viewCost: '升級消耗', viewFx: '建築效果', canBuild: '可建造', fxNote: '效果是升到那一級後的數值，金色是這一級有變的。',
     expTo: '升到這一級', expCum: '從 1 級累計', troopCap: '帶兵上限', palaceNeed: '所需{b}等級', expNeed: '需要經驗',
     expNote: '經驗取自設定表；武將等級上限由{b}等級決定。',
@@ -360,6 +371,7 @@ const I18N = {
     req: '前置条件', condChapter: '主线第 {n} 章', condSeason: '第 {n} 赛季起', condWorld: '天下大事「{x}」',
     bldNote: '数字是配置表的原始值，没算科技、增益、加速。灰色的等级当前（第 {n} 赛季）还不能升。点前置条件里的建筑可以跳过去。',
     tUnits: ['天', '小时', '分', '秒'], tSep: '', colon: '：',
+    soldierType: '兵种', allSoldier: '全部兵种', emperorVer: '皇帝', spVer: 'SP',
     opens: '开放', viewCost: '升级消耗', viewFx: '建筑效果', canBuild: '可建造', fxNote: '效果是升到那一级后的数值，金色是这一级有变化的。',
     expTo: '升到这一级', expCum: '从 1 级累计', troopCap: '带兵上限', palaceNeed: '所需{b}等级', expNeed: '需要经验',
     expNote: '经验取自配置表；武将等级上限由{b}等级决定。',
@@ -416,6 +428,7 @@ const I18N = {
     req: 'Requirements', condChapter: 'Main story chapter {n}', condSeason: 'From season {n}', condWorld: 'World event: {x}',
     bldNote: 'Raw numbers from the game data, without research, buffs or speed-ups. Grey levels can\'t be reached yet this season (season {n}). Click a building in the requirements to jump to it.',
     tUnits: ['d', 'h', 'm', 's'], tSep: ' ', colon: ': ',
+    soldierType: 'Troop type', allSoldier: 'All troops', emperorVer: 'Emperor', spVer: 'SP',
     opens: 'Unlocks', viewCost: 'Upgrade cost', viewFx: 'Effects', canBuild: 'Can build', fxNote: 'Effects are the values after reaching that level; gold marks the ones that change at that level.',
     expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop cap', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
     expNote: 'EXP comes from the game data; the hero level cap depends on the {b} level.',
@@ -472,6 +485,7 @@ const I18N = {
     req: 'Điều kiện', condChapter: 'Chương {n} cốt truyện chính', condSeason: 'Từ mùa {n}', condWorld: 'Đại sự thiên hạ: {x}',
     bldNote: 'Số liệu gốc trong dữ liệu game, chưa tính khoa học, tăng cường hay tăng tốc. Cấp màu xám chưa thể nâng ở mùa hiện tại (mùa {n}). Bấm vào công trình trong điều kiện để chuyển tới.',
     tUnits: [' ngày', ' giờ', ' phút', ' giây'], tSep: ' ', colon: ': ',
+    soldierType: 'Binh chủng', allSoldier: 'Mọi binh chủng', emperorVer: 'Hoàng đế', spVer: 'SP',
     opens: 'Mở khóa', viewCost: 'Chi phí nâng cấp', viewFx: 'Hiệu quả', canBuild: 'Có thể xây', fxNote: 'Hiệu quả là giá trị sau khi lên cấp đó; màu vàng là giá trị thay đổi ở cấp đó.',
     expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Giới hạn binh', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
     expNote: 'Kinh nghiệm lấy từ dữ liệu game; giới hạn cấp tướng phụ thuộc cấp {b}.',
@@ -527,7 +541,7 @@ const TEAMS_KEY = 'sgroster.teams';
 
 const state = {
   view: null, mine: null, teams: blankTeams(), title: '', teamsCode: null,
-  heroFilter: { f: 'all', q: 0, owned: true },
+  heroFilter: { f: 'all', q: 0, st: 0, owned: true },
   tacFilter: { type: 'all', q: 0, owned: true },
   bld: { id: (C.buildings && C.buildings[0] && C.buildings[0].id) || 0, from: null, to: null },
   exp: { from: 1, to: null },
@@ -558,10 +572,21 @@ async function rosterFrom(code) {
 function starHtml(n) { return '<span class="stars">' + '●'.repeat(n) + '<i>' + '●'.repeat(Math.max(0, 5 - n)) + '</i></span>'; }
 function metaHtml(own) { return own ? `<span>Lv.${own.level}</span>${starHtml(own.stars)}` : '<span>&nbsp;</span>'; }
 
+// 兵種（Cfg_TacticGroup.SoldierType，第一個是預設）和同名武將的版本圖示（1 皇帝、2 SP，圖上有字所以分語系）
+const stName = (st) => { const n = C.soldiers && C.soldiers[st]; return n ? (n[lang] || n['zh-Hans']) : ''; };
+const stIcon = (st) => `<img class="st" src="img/s${st}.png" alt="${esc(stName(st))}" title="${esc(stName(st))}">`;
+const emName = (h) => h.em ? t(h.em === 1 ? 'emperorVer' : 'spVer') : '';
+function emblemHtml(h) {
+  if (!h.em) return '';
+  const l = (C.emblemLang || {})[lang] || 'en';
+  return `<img class="em" src="img/emblem_${h.em}_${l}.png" alt="${esc(emName(h))}" title="${esc(emName(h))}">`;
+}
 function heroTile(h, own, extra = '', attrs = '', opts = {}) {
   const img = h.img ? `<img src="img/${h.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
-  return `<div class="tile q${h.q} ${extra}" data-id="${h.id}" ${attrs} title="${esc(nm(h))}">${img}
-    <span class="badge">${esc(t(h.f))}</span>${opts.grip || ''}
+  const title = nm(h) + (h.em ? ` (${emName(h)})` : '') + (h.st && h.st.length ? ' · ' + h.st.map(stName).join(' / ') : '');
+  return `<div class="tile q${h.q} ${extra}" data-id="${h.id}" ${attrs} title="${esc(title)}">${img}
+    <span class="badge">${esc(t(h.f))}</span>${emblemHtml(h)}${opts.grip || ''}
+    ${h.st && h.st.length ? `<span class="sts">${h.st.map(st => `<img src="img/s${st}.png" alt="">`).join('')}</span>` : ''}
     <button class="ib" data-info="hero:${h.id}" title="${esc(t('info'))}">i</button>
     <div class="info"><div class="name">${esc(nm(h))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
 }
@@ -601,9 +626,12 @@ function renderHeroes() {
   chips($('heroFilters'), [
     { opts: ['all', 'wei', 'shu', 'wu', 'qun'].map(v => ({ v, label: t(v) })), cur: () => f.f, set: v => f.f = v },
     { opts: qualityOpts(), cur: () => f.q, set: v => f.q = v },
+    { opts: [{ v: 0, label: t('allSoldier') }, ...Object.keys(C.soldiers || {}).map(k => ({ v: +k, label: stName(k) }))],
+      cur: () => f.st, set: v => f.st = v },
     ...(own ? [{ opts: ownedOpts(), cur: () => f.owned, set: v => f.owned = v }] : []),
   ], renderHeroes);
-  let list = C.heroes.filter(h => (f.f === 'all' || h.f === f.f) && (!f.q || h.q === f.q));
+  let list = C.heroes.filter(h => (f.f === 'all' || h.f === f.f) && (!f.q || h.q === f.q)
+    && (!f.st || (h.st || []).includes(f.st)));
   if (own && f.owned) list = list.filter(h => own.has(h.id));
   list = sortItems(list, own);
   $('heroGrid').innerHTML = list.length ? list.map(h => heroTile(h, own && own.get(h.id), own && !own.has(h.id) ? 'off' : '')).join('')
@@ -979,7 +1007,9 @@ function renderDetail() {
   if (d.kind === 'hero') {
     const h = H[d.id], own = ownedOf('hero', d.id);
     html = `<div class="dt-head">${h.img ? `<img class="q${h.q}" src="img/${h.img}" alt="">` : ''}<div>
-        <h2>${esc(nm(h))}</h2><div class="dt-sub">${esc(t(h.f))} · ${esc(t('q' + h.q))}</div>
+        <h2>${esc(nm(h))}${emblemHtml(h)}</h2><div class="dt-sub">${esc(t(h.f))} · ${esc(t('q' + h.q))}${h.em ? ' · ' + esc(emName(h)) : ''}</div>
+        ${h.st && h.st.length ? `<div class="dt-sub" style="margin:4px 0">${esc(t('soldierType'))}${esc(t('colon'))}<span class="st-list">${
+          h.st.map(st => `<span>${stIcon(st)} ${esc(stName(st))}</span>`).join('')}</span></div>` : ''}
         <div class="dt-sub">${own ? esc(t('ownedAs', { l: own.level, s: own.stars })) : esc(t('notOwned'))}</div></div></div>
       <div class="ctrl" style="margin-top:10px"><label>${esc(t('heroLevel'))} <input type="range" min="1" max="100" value="${d.hlv}" data-ctl="hlv"> <b id="dtHlv"></b></label></div>
       <div class="dt-sub">${esc(t('attrNote'))}</div><div class="attrs" id="dtAttrs"></div>
