@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Roster Share</title>
-<meta name="description" content="Share your heroes and tactics, build teams and send them to friends">
-<meta property="og:title" content="武將戰法分享 · Hero &amp; Tactic Share">
-<meta property="og:description" content="匯出自己的武將、戰法和編隊，貼成一行字分享給朋友 · Export your heroes, tactics and teams as one line of text">
+<title>三國志王戰工具</title>
+<meta name="description" content="Three Kingdoms: Throne War tools: share your generals, tactics and teams; General Codex, buildings and EXP data">
+<meta property="og:title" content="三國志王戰工具 · Three Kingdoms: Throne War Tools">
+<meta property="og:description" content="分享武將、戰法和配隊；武將戰法圖鑑、建築升級、武將經驗 · Share generals, tactics and teams; codex, building and EXP data">
 <meta property="og:type" content="website">
 <style>
 :root {
@@ -80,6 +80,7 @@ img.st { width: 16px; height: 16px; vertical-align: -3px; background: #3a3530; b
 .stars { letter-spacing: -1px; color: var(--star); }
 .stars i { font-style: normal; color: var(--star-off); }
 .empty { color: var(--muted); padding: 24px; text-align: center; }
+.grid .empty { grid-column: 1 / -1; }
 
 /* 配隊 */
 .teams { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); margin-top: 10px; }
@@ -135,7 +136,45 @@ dialog .tile:hover { outline: 2px solid var(--gold); }
 .desc .num { color: var(--gold); font-weight: 600; }
 .desc .dim { color: var(--muted); }
 .desc .hl { color: var(--orange); }
-.desc .st { color: var(--gold); text-decoration: underline dotted; cursor: help; }
+.desc .st { color: var(--gold); text-decoration: underline dotted; cursor: pointer; }
+/* 關鍵字說明：點一下出現、點別處消失（手機沒有滑鼠移上去的提示） */
+.kw-tip { position: fixed; z-index: 2000; max-width: min(320px, calc(100vw - 24px)); background: var(--panel); color: var(--ink);
+  border: 1px solid var(--gold); border-radius: 8px; padding: 6px 10px; font-size: 13px; line-height: 1.6;
+  box-shadow: 0 4px 16px rgba(0,0,0,.35); white-space: pre-line; }
+.kw-tip b { color: var(--gold); display: block; }
+/* 篩選卡片：上面搜尋＋結果數，下面每個條件一組「標籤＋分段按鈕」 */
+.filters { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px;
+  margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.filters-top { display: flex; align-items: center; gap: 12px; }
+input.list-search { flex: 1 1 auto; min-width: 0; max-width: 360px; padding-left: 32px;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23998b73' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 10px center; }
+.count { margin-left: auto; color: var(--muted); font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.count b { color: var(--gold); font-size: 15px; }
+.fgroups { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.fgroup { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.flabel { font-size: 12px; color: var(--muted); white-space: nowrap; letter-spacing: .04em; }
+.seg { display: inline-flex; gap: 2px; padding: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; min-width: 0; }
+.seg button { border: 0; background: transparent; border-radius: 999px; padding: 3px 11px; font-size: 13px; line-height: 1.5;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap; color: var(--ink); }
+.seg button:hover { background: var(--gold-soft); }
+.seg button[aria-pressed="true"] { background: var(--gold); color: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.seg .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.seg .f-wei { background: #4a78c8; } .seg .f-shu { background: #4e9a50; } .seg .f-wu { background: #c94a3c; } .seg .f-qun { background: #c9a03a; }
+.seg .q4 { color: var(--orange); font-weight: 700; } .seg .q3 { color: var(--purple); font-weight: 700; }
+.seg button[aria-pressed="true"] .q4, .seg button[aria-pressed="true"] .q3 { color: #fff; }
+.seg img { width: 16px; height: 16px; background: #3a3530; border-radius: 4px; padding: 1px; }
+@media (max-width: 520px) {
+  .fgroups { gap: 8px; }
+  .fgroup { width: 100%; }
+  .flabel { flex: none; width: 4.2em; }
+  /* 窄螢幕：按鈕平分寬度，放不下就換行（全部看得到，不用橫向捲動） */
+  .seg { flex: 1; flex-wrap: wrap; border-radius: 16px; }
+  .seg button { flex: 1 0 auto; padding: 4px 9px; }
+}
+/* 兩大部分的切換：比分頁大一號，一眼看得出是兩個區塊 */
+.modes { display: flex; gap: 8px; margin-top: 12px; }
+.modes button { flex: 1 1 0; max-width: 260px; padding: 8px 14px; font-size: 16px; font-weight: 600; border-radius: 10px; }
+.modes button[aria-selected="true"] { background: var(--gold); border-color: var(--gold); color: #fff; }
 .ctrl { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; margin-top: 6px; }
 .ctrl input[type=range] { width: 140px; }
 .ctrl .stars-pick button { padding: 2px 8px; border-radius: 6px; }
@@ -161,11 +200,18 @@ details.help .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
 .dl:not([href]) { opacity: .5; cursor: default; }
 .banner { background: var(--bad-soft); color: var(--bad); border-radius: 8px; padding: 8px 12px; margin: 10px 0; font-size: 14px; }
 /* 資料（建築、武將經驗） */
-.bld-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
-.bld-group .legend { min-width: 4em; }
+/* 建築清單：每個分類一列「標籤＋分段按鈕」，按鈕多就換行 */
+.bld-groups { display: flex; flex-direction: column; gap: 8px; }
+.bld-groups .fgroup { align-items: flex-start; }
+.bld-groups .flabel { flex: none; width: 4.5em; padding-top: 6px; }
+.seg.wrap { flex-wrap: wrap; border-radius: 16px; }
+.view-seg { margin-top: 12px; }
 .data-head h2 { margin: 0 0 2px; font-size: 20px; }
 .data-head .dt-sub { margin-top: 2px; }
-.calc { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.calc { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 12px; padding: 8px 12px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }
+.calc label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.calc select { color: var(--ink); }
 .total { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 6px; font-size: 14px; }
 .total b { color: var(--gold); font-variant-numeric: tabular-nums; }
 .tbl-scroll { max-height: 70vh; overflow: auto; margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; }
@@ -196,6 +242,11 @@ button.cond:hover { border-color: var(--gold); }
     <select id="langSel" aria-label="Language"></select>
   </div>
   <p class="sub" data-i18n="sub"></p>
+  <!-- 兩大部分：分享與配隊（匯入字串、持有的武將戰法、配隊）、遊戲資料（圖鑑、建築、經驗） -->
+  <nav class="modes" role="tablist">
+    <button role="tab" data-mode="share" aria-selected="true" data-i18n="modeShare"></button>
+    <button role="tab" data-mode="data" aria-selected="false" data-i18n="modeData"></button>
+  </nav>
 </header>
 <main>
   <div class="banner" id="oldBrowser" hidden data-i18n="oldBrowser"></div>
@@ -217,19 +268,53 @@ button.cond:hover { border-color: var(--gold); }
   </section>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="heroes" aria-selected="true" data-i18n="tabHeroes"></button>
-    <button role="tab" data-tab="tactics" aria-selected="false" data-i18n="tabTactics"></button>
-    <button role="tab" data-tab="teams" aria-selected="false" data-i18n="tabTeams"></button>
-    <button role="tab" data-tab="buildings" aria-selected="false" data-i18n="tabBuildings"></button>
-    <button role="tab" data-tab="exp" aria-selected="false" data-i18n="tabHeroExp"></button>
+    <button role="tab" data-tab="heroes" data-mode="share" aria-selected="true" data-i18n="tabHeroes"></button>
+    <button role="tab" data-tab="tactics" data-mode="share" aria-selected="false" data-i18n="tabTactics"></button>
+    <button role="tab" data-tab="teams" data-mode="share" aria-selected="false" data-i18n="tabTeams"></button>
+    <button role="tab" data-tab="dheroes" data-mode="data" aria-selected="false" data-i18n="tabCodexHeroes" hidden></button>
+    <button role="tab" data-tab="dtactics" data-mode="data" aria-selected="false" data-i18n="tabCodexTactics" hidden></button>
+    <button role="tab" data-tab="buildings" data-mode="data" aria-selected="false" data-i18n="tabBuildings" hidden></button>
+    <button role="tab" data-tab="exp" data-mode="data" aria-selected="false" data-i18n="tabHeroExp" hidden></button>
   </nav>
 
+  <section id="tab-dheroes" hidden>
+    <div class="filters" id="dheroPanel">
+      <div class="filters-top">
+        <input type="search" class="list-search" id="dheroSearch" data-i18n-ph="search">
+        <span class="count" id="dheroCount"></span>
+      </div>
+      <div class="fgroups" id="dheroFilters"></div>
+    </div>
+    <div class="grid" id="dheroGrid"></div>
+  </section>
+  <section id="tab-dtactics" hidden>
+    <div class="filters" id="dtacPanel">
+      <div class="filters-top">
+        <input type="search" class="list-search" id="dtacSearch" data-i18n-ph="searchTac">
+        <span class="count" id="dtacCount"></span>
+      </div>
+      <div class="fgroups" id="dtacFilters"></div>
+    </div>
+    <div class="grid" id="dtacGrid"></div>
+  </section>
   <section id="tab-heroes">
-    <div class="row" style="margin-top:10px" id="heroFilters"></div>
+    <div class="filters" id="heroPanel">
+      <div class="filters-top">
+        <input type="search" class="list-search" id="heroSearch" data-i18n-ph="search">
+        <span class="count" id="heroCount"></span>
+      </div>
+      <div class="fgroups" id="heroFilters"></div>
+    </div>
     <div class="grid" id="heroGrid"></div>
   </section>
   <section id="tab-tactics" hidden>
-    <div class="row" style="margin-top:10px" id="tacFilters"></div>
+    <div class="filters" id="tacPanel">
+      <div class="filters-top">
+        <input type="search" class="list-search" id="tacSearch" data-i18n-ph="searchTac">
+        <span class="count" id="tacCount"></span>
+      </div>
+      <div class="fgroups" id="tacFilters"></div>
+    </div>
     <div class="grid" id="tacGrid"></div>
   </section>
   <section id="tab-teams" hidden>
@@ -318,21 +403,23 @@ const I18N = {
     opens: '開放', viewCost: '升級消耗', viewFx: '建築效果', canBuild: '可建造', fxNote: '效果是升到那一級後的數值，金色是這一級有變的。',
     expTo: '升到這一級', expCum: '從 1 級累計', troopCap: '帶兵上限', palaceNeed: '所需{b}等級', expNeed: '需要經驗',
     expNote: '經驗取自設定表；武將等級上限由{b}等級決定。',
-    title: '武將戰法分享', sub: '貼上匯出工具產生的字串，看別人有哪些武將、戰法；排好配隊後把連結分享出去。也查得到建築升級的資源、時間和武將升級經驗。',
+    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，建築升級的資源和時間，武將升級經驗。',
     codePh: '貼上分享字串：武將戰法（SG…）或配隊（SGT1…）', load: '載入', setMine: '設為我的',
     setMineTip: '之後看別人的配隊時，會標出你沒有的武將、戰法', copyRoster: '複製這份的連結',
-    tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊',
-    all: '全部', wei: '魏', shu: '蜀', wu: '吳', qun: '群', allQuality: '全部品質', q4: '橙', q3: '紫', allTypes: '全部類型',
+    tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊', modeShare: '分享與配隊', modeData: '遊戲資料', tabCodexHeroes: '武將圖鑑', tabCodexTactics: '戰法圖鑑',
+    fFaction: '陣營', fQuality: '品質', fType: '類型', fShow: '顯示', countHeroes: '{n} 名武將', countTactics: '{n} 個戰法',
+    needRoster: '還沒載入武將戰法字串。照上面的說明匯出後貼進來，這裡就會列出持有的武將、戰法；全部武將、戰法在「遊戲資料」的圖鑑。',
+    all: '全部', wei: '魏', shu: '蜀', wu: '吳', qun: '群', allQuality: '全部品質', q4: 'SSR', q3: 'SR', allTypes: '全部類型',
     ownedOnly: '只看擁有', showAll: '也列出沒有的', noImage: '沒有圖',
     noHeroes: '沒有符合的武將', noTactics: '沒有符合的戰法', noMatch: '沒有符合的項目',
     viewing: '正在看：', mineWord: '我的', othersWord: '別人的', counts: '武將 {h} 名、戰法 {t} 個',
-    nothingLoaded: '還沒載入武將戰法字串，下面列出全部武將、戰法。', mineCounts: '我的：武將 {h}、戰法 {t}',
+    nothingLoaded: '還沒載入武將戰法字串。', mineCounts: '我的：武將 {h}、戰法 {t}',
     teamTitlePh: '配隊標題（例如：開荒陣容）', clear: '清空',
     legendMine: '紅底 = 我沒有；紅框 = 重複使用（同一名武將、同一個戰法只能用一次）。點格子換人、換戰法。',
     legendNoMine: '紅框 = 重複使用。按上面的「設為我的」記住自己的字串，就會標出你沒有的武將、戰法。',
     teamN: '第 {n} 隊', lead: '主將', vice: '副將', addTactic: '＋ 戰法',
     noFormation: '陣型未設定', front: '前排', back: '後排', loadedTeams: '已載入，含 {n} 隊編隊（在「配隊」分頁）。',
-    pickHero: '選武將', pickTactic: '選戰法', search: '搜尋名字', remove: '移除', close: '關閉',
+    pickHero: '選武將', pickTactic: '選戰法', search: '搜尋名字', searchTac: '搜尋名字或效果', remove: '移除', close: '關閉',
     scopeMine: '我的', scopeView: '正在看的', scopeAll: '全部',
     loaded: '已載入。', rememberMine: '已記住「我的」武將戰法（只存在這個瀏覽器）。', copied: '已複製連結。',
     copiedTeams: '已複製配隊連結。', clipFail: '瀏覽器不讓網頁寫剪貼簿，已放在上面的框裡，請自己複製。',
@@ -375,21 +462,23 @@ const I18N = {
     opens: '开放', viewCost: '升级消耗', viewFx: '建筑效果', canBuild: '可建造', fxNote: '效果是升到那一级后的数值，金色是这一级有变化的。',
     expTo: '升到这一级', expCum: '从 1 级累计', troopCap: '带兵上限', palaceNeed: '所需{b}等级', expNeed: '需要经验',
     expNote: '经验取自配置表；武将等级上限由{b}等级决定。',
-    title: '武将战法分享', sub: '粘贴导出工具生成的字符串，查看别人拥有的武将、战法；排好配队后把链接分享出去。也能查建筑升级的资源、时间和武将升级经验。',
+    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，建筑升级的资源和时间，武将升级经验。',
     codePh: '粘贴分享字符串：武将战法（SG…）或配队（SGT1…）', load: '载入', setMine: '设为我的',
     setMineTip: '之后查看别人的配队时，会标出你没有的武将、战法', copyRoster: '复制这份的链接',
-    tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队',
-    all: '全部', wei: '魏', shu: '蜀', wu: '吴', qun: '群', allQuality: '全部品质', q4: '橙', q3: '紫', allTypes: '全部类型',
+    tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队', modeShare: '分享与配队', modeData: '游戏资料', tabCodexHeroes: '武将图鉴', tabCodexTactics: '战法图鉴',
+    fFaction: '阵营', fQuality: '品质', fType: '类型', fShow: '显示', countHeroes: '{n} 名武将', countTactics: '{n} 个战法',
+    needRoster: '还没载入武将战法字符串。按上面的说明导出后粘贴进来，这里就会列出拥有的武将、战法；全部武将、战法在「游戏资料」的图鉴。',
+    all: '全部', wei: '魏', shu: '蜀', wu: '吴', qun: '群', allQuality: '全部品质', q4: 'SSR', q3: 'SR', allTypes: '全部类型',
     ownedOnly: '只看拥有', showAll: '也列出没有的', noImage: '没有图',
     noHeroes: '没有符合的武将', noTactics: '没有符合的战法', noMatch: '没有符合的项目',
     viewing: '正在看：', mineWord: '我的', othersWord: '别人的', counts: '武将 {h} 名、战法 {t} 个',
-    nothingLoaded: '还没载入武将战法字符串，下面列出全部武将、战法。', mineCounts: '我的：武将 {h}、战法 {t}',
+    nothingLoaded: '还没载入武将战法字符串。', mineCounts: '我的：武将 {h}、战法 {t}',
     teamTitlePh: '配队标题（例如：开荒阵容）', clear: '清空',
     legendMine: '红底 = 我没有；红框 = 重复使用（同一名武将、同一个战法只能用一次）。点格子换人、换战法。',
     legendNoMine: '红框 = 重复使用。点上面的「设为我的」记住自己的字符串，就会标出你没有的武将、战法。',
     teamN: '第 {n} 队', lead: '主将', vice: '副将', addTactic: '＋ 战法',
     noFormation: '阵型未设置', front: '前排', back: '后排', loadedTeams: '已载入，含 {n} 队编队（在「配队」分页）。',
-    pickHero: '选武将', pickTactic: '选战法', search: '搜索名字', remove: '移除', close: '关闭',
+    pickHero: '选武将', pickTactic: '选战法', search: '搜索名字', searchTac: '搜索名字或效果', remove: '移除', close: '关闭',
     scopeMine: '我的', scopeView: '正在看的', scopeAll: '全部',
     loaded: '已载入。', rememberMine: '已记住「我的」武将战法（只存在这个浏览器）。', copied: '已复制链接。',
     copiedTeams: '已复制配队链接。', clipFail: '浏览器不允许网页写剪贴板，已放在上面的框里，请自己复制。',
@@ -399,19 +488,19 @@ const I18N = {
     foot: '数据取自游戏客户端，图片和名称版权属于游戏公司。这个网页不连接任何服务器，字符串只在你的浏览器里解开。',
   },
   en: {
-    heroLevel: "Hero level",
+    heroLevel: "General level",
     attrNote: "Attributes at this level (without allocated points); growth per level below",
     copyTeams: "Copy team link",
     copyTeamsText: "Copy as text",
     copiedText: "Team text and link copied.",
-    teamsOnlyNote: "Only the teams (formation, heroes, tactics) are shared — not your hero and tactic list",
-    dragHint: "Drag a hero (⠿ at the top right of the card) or a tactic to swap places.",
+    teamsOnlyNote: "Only the teams (formation, generals, tactics) are shared — not your general and tactic list",
+    dragHint: "Drag a general (⠿ at the top right of the card) or a tactic to swap places.",
     info: "Details",
     attrTitle: "Attributes (base, growth per level)",
-    ownSkill: "Innate tactic",
+    ownSkill: "Default tactic",
     level: "Level",
     starsLbl: "Stars",
-    castRate: "Activation rate",
+    castRate: "Activation Probability",
     mainAbility: "Main",
     ownedAs: "Owned: Lv.{l}, {s} stars",
     notOwned: "Not owned",
@@ -423,34 +512,36 @@ const I18N = {
     notes: "The tool only takes screenshots and taps through ADB — it only presses General, Tactic, Formation and Back. It does not read memory or modify game files. It is not code-signed, so Windows may show \"Windows protected your PC\": choose \"More info\" → \"Run anyway\". Tested on MuMu so far; other emulators and the Traditional Chinese UI are untested — please report problems.",
     oldBrowser: "This browser is too old to read share codes. Please update to a recent Chrome, Edge, Firefox or Safari (16.4+).",
     noRelease: "(the export tool has not been uploaded yet)",
-    tabBuildings: 'Buildings', tabHeroExp: 'Hero EXP', seasonN: 'Season {n}', maxLv: 'Max level', buildReq: 'Build requirements',
+    tabBuildings: 'Buildings', tabHeroExp: 'General EXP', seasonN: 'Season {n}', maxLv: 'Max level', buildReq: 'Build requirements',
     noUpgrade: 'This building is complete once built; it has no upgrades.', fromLv: 'Current level', toLv: 'Target level', total: 'Total', time: 'Time',
     req: 'Requirements', condChapter: 'Main story chapter {n}', condSeason: 'From season {n}', condWorld: 'World event: {x}',
     bldNote: 'Raw numbers from the game data, without research, buffs or speed-ups. Grey levels can\'t be reached yet this season (season {n}). Click a building in the requirements to jump to it.',
     tUnits: ['d', 'h', 'm', 's'], tSep: ' ', colon: ': ',
     soldierType: 'Troop type', allSoldier: 'All troops', emperorVer: 'Emperor', spVer: 'SP',
     opens: 'Unlocks', viewCost: 'Upgrade cost', viewFx: 'Effects', canBuild: 'Can build', fxNote: 'Effects are the values after reaching that level; gold marks the ones that change at that level.',
-    expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop cap', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
-    expNote: 'EXP comes from the game data; the hero level cap depends on the {b} level.',
-    title: 'Hero & Tactic Share', sub: 'Paste a code from the export tool to see someone\'s heroes and tactics, then build teams and share the link. Building upgrade costs and hero EXP are here too.',
+    expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop Capacity', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
+    expNote: 'EXP comes from the game data; the general level cap depends on the {b} level.',
+    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, building upgrade costs and general EXP.',
     codePh: 'Paste a share code: roster (SG…) or teams (SGT1…)', load: 'Load', setMine: 'Set as mine',
-    setMineTip: 'When viewing other people\'s teams, heroes and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
-    tabHeroes: 'Heroes', tabTactics: 'Tactics', tabTeams: 'Teams',
-    all: 'All', wei: 'Wei', shu: 'Shu', wu: 'Wu', qun: 'Qun', allQuality: 'All quality', q4: 'Orange', q3: 'Purple', allTypes: 'All types',
+    setMineTip: 'When viewing other people\'s teams, generals and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
+    tabHeroes: 'Generals', tabTactics: 'Tactics', tabTeams: 'Teams', modeShare: 'Roster & Teams', modeData: 'Game Data', tabCodexHeroes: 'General Codex', tabCodexTactics: 'Tactic Encyclopedia',
+    fFaction: 'Faction', fQuality: 'Quality', fType: 'Type', fShow: 'Show', countHeroes: '{n} generals', countTactics: '{n} tactics',
+    needRoster: 'No roster loaded. Export one as described above and paste it here to list the generals and tactics it owns. Every general and tactic is in the codex under Game Data.',
+    all: 'All', wei: 'Wei', shu: 'Shu', wu: 'Wu', qun: 'Neutral', allQuality: 'All quality', q4: 'SSR', q3: 'SR', allTypes: 'All types',
     ownedOnly: 'Owned only', showAll: 'Show all', noImage: 'No image',
-    noHeroes: 'No matching heroes', noTactics: 'No matching tactics', noMatch: 'Nothing matches',
-    viewing: 'Viewing: ', mineWord: 'my', othersWord: 'someone else\'s', counts: ' roster — {h} heroes, {t} tactics',
-    nothingLoaded: 'No roster loaded. Showing every hero and tactic.', mineCounts: 'Mine: {h} heroes, {t} tactics',
+    noHeroes: 'No matching generals', noTactics: 'No matching tactics', noMatch: 'Nothing matches',
+    viewing: 'Viewing: ', mineWord: 'my', othersWord: 'someone else\'s', counts: ' roster — {h} generals, {t} tactics',
+    nothingLoaded: 'No roster loaded.', mineCounts: 'Mine: {h} generals, {t} tactics',
     teamTitlePh: 'Team set title (e.g. Early game)', clear: 'Clear',
     legendMine: 'Red background = I don\'t have it; red outline = used more than once. Click a slot to change it.',
     legendNoMine: 'Red outline = used more than once. Use "Set as mine" above to mark what you don\'t have.',
     teamN: 'Team {n}', lead: 'Leader', vice: 'Member', addTactic: '+ Tactic',
-    noFormation: 'No formation', front: 'Front', back: 'Back', loadedTeams: 'Loaded, including {n} teams (see the Teams tab).',
-    pickHero: 'Choose hero', pickTactic: 'Choose tactic', search: 'Search name', remove: 'Remove', close: 'Close',
+    noFormation: 'No formation', front: 'Front', back: 'Rear', loadedTeams: 'Loaded, including {n} teams (see the Teams tab).',
+    pickHero: 'Choose general', pickTactic: 'Choose tactic', search: 'Search name', searchTac: 'Search name or effect', remove: 'Remove', close: 'Close',
     scopeMine: 'Mine', scopeView: 'Viewing', scopeAll: 'All',
     loaded: 'Loaded.', rememberMine: 'Saved as your roster (in this browser only).', copied: 'Link copied.',
     copiedTeams: 'Team link copied.', clipFail: 'The browser blocked clipboard access. The link is in the box above — copy it yourself.',
-    confirmClear: 'Clear all teams?', hashFail: 'Could not read the code in the URL: ', season: 'This roster is from season {a}; the page is for season {b}. Some heroes or tactics may not match.',
+    confirmClear: 'Clear all teams?', hashFail: 'Could not read the code in the URL: ', season: 'This roster is from season {a}; the page is for season {b}. Some generals or tactics may not match.',
     errUnknown: 'Not a share code: it should start with SG… (roster) or SGT1 (teams)', errTRUNCATED: 'The code is incomplete — it may not have been copied in full',
     errBAD_VERSION: 'This code is newer than the page. Please reload the page.', errOther: 'Could not read the code — it may not have been copied in full',
     foot: 'Data comes from the game client; images and names belong to the game\'s publisher. This page talks to no server — codes are decoded in your browser.',
@@ -465,10 +556,10 @@ const I18N = {
     dragHint: "Kéo tướng (⠿ ở góc trên bên phải thẻ) hoặc chiến pháp để đổi chỗ.",
     info: "Chi tiết",
     attrTitle: "Thuộc tính (ban đầu, tăng mỗi cấp)",
-    ownSkill: "Chiến pháp riêng",
+    ownSkill: "Chiến pháp tự mang",
     level: "Cấp",
     starsLbl: "Sao",
-    castRate: "Tỉ lệ kích hoạt",
+    castRate: "Xác suất kích hoạt",
     mainAbility: "Chính",
     ownedAs: "Đã có: Lv.{l}, {s} sao",
     notOwned: "Chưa có",
@@ -485,25 +576,27 @@ const I18N = {
     req: 'Điều kiện', condChapter: 'Chương {n} cốt truyện chính', condSeason: 'Từ mùa {n}', condWorld: 'Đại sự thiên hạ: {x}',
     bldNote: 'Số liệu gốc trong dữ liệu game, chưa tính khoa học, tăng cường hay tăng tốc. Cấp màu xám chưa thể nâng ở mùa hiện tại (mùa {n}). Bấm vào công trình trong điều kiện để chuyển tới.',
     tUnits: [' ngày', ' giờ', ' phút', ' giây'], tSep: ' ', colon: ': ',
-    soldierType: 'Binh chủng', allSoldier: 'Mọi binh chủng', emperorVer: 'Hoàng đế', spVer: 'SP',
+    soldierType: 'Binh chủng', allSoldier: 'Mọi binh chủng', emperorVer: 'Đế', spVer: 'SP',
     opens: 'Mở khóa', viewCost: 'Chi phí nâng cấp', viewFx: 'Hiệu quả', canBuild: 'Có thể xây', fxNote: 'Hiệu quả là giá trị sau khi lên cấp đó; màu vàng là giá trị thay đổi ở cấp đó.',
-    expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Giới hạn binh', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
+    expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Lãnh quân', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
     expNote: 'Kinh nghiệm lấy từ dữ liệu game; giới hạn cấp tướng phụ thuộc cấp {b}.',
-    title: 'Chia sẻ Tướng & Chiến pháp', sub: 'Dán mã từ công cụ xuất để xem tướng và chiến pháp của người khác, xếp đội rồi chia sẻ liên kết. Có cả chi phí nâng cấp công trình và kinh nghiệm tướng.',
+    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, chi phí nâng cấp công trình, kinh nghiệm tướng.',
     codePh: 'Dán mã chia sẻ: tướng & chiến pháp (SG…) hoặc đội hình (SGT1…)', load: 'Tải', setMine: 'Đặt là của tôi',
     setMineTip: 'Khi xem đội hình của người khác, tướng và chiến pháp bạn chưa có sẽ được đánh dấu', copyRoster: 'Sao chép liên kết',
-    tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình',
-    all: 'Tất cả', wei: 'Ngụy', shu: 'Thục', wu: 'Ngô', qun: 'Quần', allQuality: 'Mọi phẩm chất', q4: 'Cam', q3: 'Tím', allTypes: 'Mọi loại',
+    tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình', modeShare: 'Chia sẻ & Đội hình', modeData: 'Dữ liệu game', tabCodexHeroes: 'Đồ giám Tướng', tabCodexTactics: 'Đồ giám Chiến pháp',
+    fFaction: 'Phe', fQuality: 'Phẩm chất', fType: 'Loại', fShow: 'Hiển thị', countHeroes: '{n} tướng', countTactics: '{n} chiến pháp',
+    needRoster: 'Chưa tải mã. Xuất mã theo hướng dẫn ở trên rồi dán vào đây để xem tướng và chiến pháp đang có. Toàn bộ tướng và chiến pháp nằm trong đồ giám ở mục Dữ liệu game.',
+    all: 'Tất cả', wei: 'Ngụy', shu: 'Thục', wu: 'Ngô', qun: 'Quần', allQuality: 'Mọi phẩm chất', q4: 'SSR', q3: 'SR', allTypes: 'Mọi loại',
     ownedOnly: 'Chỉ đã có', showAll: 'Hiện tất cả', noImage: 'Không có ảnh',
     noHeroes: 'Không có tướng phù hợp', noTactics: 'Không có chiến pháp phù hợp', noMatch: 'Không có mục phù hợp',
     viewing: 'Đang xem: ', mineWord: 'của tôi', othersWord: 'của người khác', counts: ' — {h} tướng, {t} chiến pháp',
-    nothingLoaded: 'Chưa tải mã. Đang hiện toàn bộ tướng và chiến pháp.', mineCounts: 'Của tôi: {h} tướng, {t} chiến pháp',
+    nothingLoaded: 'Chưa tải mã.', mineCounts: 'Của tôi: {h} tướng, {t} chiến pháp',
     teamTitlePh: 'Tên bộ đội hình (vd: Khai hoang)', clear: 'Xóa hết',
     legendMine: 'Nền đỏ = tôi chưa có; viền đỏ = dùng trùng. Bấm vào ô để đổi.',
     legendNoMine: 'Viền đỏ = dùng trùng. Bấm "Đặt là của tôi" ở trên để đánh dấu những gì bạn chưa có.',
     teamN: 'Đội {n}', lead: 'Chủ tướng', vice: 'Phó tướng', addTactic: '+ Chiến pháp',
-    noFormation: 'Chưa chọn trận hình', front: 'Hàng trước', back: 'Hàng sau', loadedTeams: 'Đã tải, kèm {n} đội (xem thẻ Đội hình).',
-    pickHero: 'Chọn tướng', pickTactic: 'Chọn chiến pháp', search: 'Tìm tên', remove: 'Bỏ', close: 'Đóng',
+    noFormation: 'Chưa chọn trận hình', front: 'Phía trước', back: 'Phía sau', loadedTeams: 'Đã tải, kèm {n} đội (xem thẻ Đội hình).',
+    pickHero: 'Chọn tướng', pickTactic: 'Chọn chiến pháp', search: 'Tìm tên', searchTac: 'Tìm tên hoặc hiệu quả', remove: 'Bỏ', close: 'Đóng',
     scopeMine: 'Của tôi', scopeView: 'Đang xem', scopeAll: 'Tất cả',
     loaded: 'Đã tải.', rememberMine: 'Đã lưu là của tôi (chỉ trong trình duyệt này).', copied: 'Đã sao chép liên kết.',
     copiedTeams: 'Đã sao chép liên kết đội hình.', clipFail: 'Trình duyệt chặn bộ nhớ tạm. Liên kết ở ô phía trên, hãy tự sao chép.',
@@ -543,6 +636,7 @@ const state = {
   view: null, mine: null, teams: blankTeams(), title: '', teamsCode: null,
   heroFilter: { f: 'all', q: 0, st: 0, owned: true },
   tacFilter: { type: 'all', q: 0, owned: true },
+  dheroFilter: { f: 'all', q: 0, st: 0 }, dtacFilter: { type: 'all', q: 0 },
   bld: { id: (C.buildings && C.buildings[0] && C.buildings[0].id) || 0, from: null, to: null },
   exp: { from: 1, to: null },
 };
@@ -587,14 +681,15 @@ function heroTile(h, own, extra = '', attrs = '', opts = {}) {
   return `<div class="tile q${h.q} ${extra}" data-id="${h.id}" ${attrs} title="${esc(title)}">${img}
     <span class="badge">${esc(t(h.f))}</span>${emblemHtml(h)}${opts.grip || ''}
     ${h.st && h.st.length ? `<span class="sts">${h.st.map(st => `<img src="img/s${st}.png" alt="">`).join('')}</span>` : ''}
-    <button class="ib" data-info="hero:${h.id}" title="${esc(t('info'))}">i</button>
+    ${opts.noInfo ? '' : `<button class="ib" data-info="hero:${h.id}" title="${esc(t('info'))}">i</button>`}
     <div class="info"><div class="name">${esc(nm(h))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
 }
-function tacTile(x, own, extra = '') {
+// 武將、戰法分頁的卡片點了就開詳細資料，不需要 i 鈕（noInfo）；選人視窗和配隊裡點卡片是選人，才要 i 鈕
+function tacTile(x, own, extra = '', opts = {}) {
   const img = x.img ? `<img src="img/${x.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
   return `<div class="tile tac q${x.q} ${extra}" data-id="${x.id}" title="${esc(nm(x) + ' — ' + sm(x))}">${img}
     <span class="type">${esc(typeName(x.type))}</span>
-    <button class="ib" data-info="tac:${x.id}" title="${esc(t('info'))}">i</button>
+    ${opts.noInfo ? '' : `<button class="ib" data-info="tac:${x.id}" title="${esc(t('info'))}">i</button>`}
     <div class="info"><div class="name">${esc(nm(x))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
 }
 
@@ -608,47 +703,83 @@ function sortItems(list, owned) {
   });
 }
 
+// 篩選：每組 { label, opts: [{ v, label, icon? }], cur, set }；icon 是放在字前面的 HTML（陣營色點、兵種圖示）
 function chips(el, groups, onChange) {
-  el.innerHTML = groups.map((g, gi) => g.opts.map(o =>
-    `<button class="chip" data-g="${gi}" data-v="${esc(o.v)}" aria-pressed="${g.cur() === o.v}">${esc(o.label)}</button>`).join('')
-    + '<span style="width:10px"></span>').join('');
+  el.innerHTML = groups.map((g, gi) => `<div class="fgroup"><span class="flabel">${esc(g.label)}</span>
+    <div class="seg" role="group" aria-label="${esc(g.label)}">${g.opts.map(o =>
+      `<button type="button" data-g="${gi}" data-v="${esc(o.v)}" aria-pressed="${g.cur() === o.v}">${o.icon || ''}${o.cls ? `<span class="${o.cls}">${esc(o.label)}</span>` : esc(o.label)}</button>`).join('')}</div></div>`).join('');
   el.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
     const g = groups[+b.dataset.g]; const o = g.opts.find(o => String(o.v) === b.dataset.v);
     g.set(o.v); onChange();
   };
 }
-const qualityOpts = () => [{ v: 0, label: t('allQuality') }, { v: 4, label: t('q4') }, { v: 3, label: t('q3') }];
+// 搜尋：各語系的名字都比對（貼別的語系的名字也找得到），不分大小寫、越南文聲調；
+// withDesc 連戰法簡述和完整說明（含升星後的說明、關鍵字名稱）一起比
+const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+const descSearch = new Map();
+function descText(id) {
+  if (descSearch.has(id)) return descSearch.get(id);
+  const sk = C.skills[id], parts = [];
+  if (sk) for (const tpl of [sk.d, ...Object.values(sk.sd || {}).map(v => v.d)]) for (const [l, s] of Object.entries(tpl || {}))
+    parts.push(String(s || '').replace(/\[-(\d+)#\]/g, (_, k) => { const st = C.states[k]; return st ? (st.n[l] || st.n['zh-Hans']) : ''; })
+      .replace(/\{[^}]*\}/g, ''));
+  const r = fold(parts.join('\n'));
+  descSearch.set(id, r);
+  return r;
+}
+function matchQuery(x, q, withDesc) {
+  if (!q) return true;
+  const texts = [...Object.values(x.n), ...(withDesc && x.s ? Object.values(x.s) : [])];
+  return texts.some(s => fold(s).includes(q)) || (withDesc && descText(x.id).includes(q));
+}
+const qualityOpts = () => [{ v: 0, label: t('all') }, { v: 4, label: t('q4'), cls: 'q4' }, { v: 3, label: t('q3'), cls: 'q3' }];
 const ownedOpts = () => [{ v: true, label: t('ownedOnly') }, { v: false, label: t('showAll') }];
 
-function renderHeroes() {
-  const f = state.heroFilter, own = state.view && state.view.heroes;
-  chips($('heroFilters'), [
-    { opts: ['all', 'wei', 'shu', 'wu', 'qun'].map(v => ({ v, label: t(v) })), cur: () => f.f, set: v => f.f = v },
-    { opts: qualityOpts(), cur: () => f.q, set: v => f.q = v },
-    { opts: [{ v: 0, label: t('allSoldier') }, ...Object.keys(C.soldiers || {}).map(k => ({ v: +k, label: stName(k) }))],
+// 武將、戰法列表各有兩份：「分享與配隊」列載入的那份字串持有的（p = ''），「遊戲資料」的圖鑑列全部（p = 'd'），
+// 篩選條件各自記
+function renderHeroes() { renderHeroList('', state.heroFilter, state.view && state.view.heroes); renderHeroList('d', state.dheroFilter, null); }
+function renderTactics() { renderTacList('', state.tacFilter, state.view && state.view.tactics); renderTacList('d', state.dtacFilter, null); }
+// 分享區還沒載入字串：不列全部（那是圖鑑的事），提示去貼字串或看圖鑑
+function needRoster(p) {
+  const need = !p && !state.view;
+  $(p + 'heroPanel').hidden = $(p + 'tacPanel').hidden = need;
+  if (!need) return false;
+  $(p + 'heroGrid').innerHTML = $(p + 'tacGrid').innerHTML = `<div class="empty">${t('needRoster')}</div>`;
+  return true;
+}
+function renderHeroList(p, f, own) {
+  if (needRoster(p)) return;
+  chips($(p + 'heroFilters'), [
+    { label: t('fFaction'), opts: ['all', 'wei', 'shu', 'wu', 'qun'].map(v => ({ v, label: t(v), icon: v === 'all' ? '' : `<i class="dot f-${v}"></i>` })),
+      cur: () => f.f, set: v => f.f = v },
+    { label: t('fQuality'), opts: qualityOpts(), cur: () => f.q, set: v => f.q = v },
+    { label: t('soldierType'), opts: [{ v: 0, label: t('all') }, ...Object.keys(C.soldiers || {}).map(k => ({ v: +k, label: stName(k), icon: `<img src="img/s${k}.png" alt="">` }))],
       cur: () => f.st, set: v => f.st = v },
-    ...(own ? [{ opts: ownedOpts(), cur: () => f.owned, set: v => f.owned = v }] : []),
-  ], renderHeroes);
+    ...(own ? [{ label: t('fShow'), opts: ownedOpts(), cur: () => f.owned, set: v => f.owned = v }] : []),
+  ], () => renderHeroList(p, f, own));
   let list = C.heroes.filter(h => (f.f === 'all' || h.f === f.f) && (!f.q || h.q === f.q)
-    && (!f.st || (h.st || []).includes(f.st)));
+    && (!f.st || (h.st || []).includes(f.st)) && matchQuery(h, fold($(p + 'heroSearch').value.trim())));
   if (own && f.owned) list = list.filter(h => own.has(h.id));
   list = sortItems(list, own);
-  $('heroGrid').innerHTML = list.length ? list.map(h => heroTile(h, own && own.get(h.id), own && !own.has(h.id) ? 'off' : '')).join('')
+  $(p + 'heroCount').innerHTML = t('countHeroes', { n: `<b>${list.length}</b>` });
+  $(p + 'heroGrid').innerHTML = list.length ? list.map(h => heroTile(h, own && own.get(h.id), own && !own.has(h.id) ? 'off' : '', '', { noInfo: true })).join('')
     : `<div class="empty">${t('noHeroes')}</div>`;
 }
 
-function renderTactics() {
-  const f = state.tacFilter, own = state.view && state.view.tactics;
-  chips($('tacFilters'), [
-    { opts: [{ v: 'all', label: t('allTypes') }, ...Object.keys(C.types).map(k => ({ v: k, label: typeName(k) }))], cur: () => f.type, set: v => f.type = v },
-    { opts: qualityOpts(), cur: () => f.q, set: v => f.q = v },
-    ...(own ? [{ opts: ownedOpts(), cur: () => f.owned, set: v => f.owned = v }] : []),
-  ], renderTactics);
-  let list = C.tactics.filter(x => (f.type === 'all' || String(x.type) === f.type) && (!f.q || x.q === f.q));
+function renderTacList(p, f, own) {
+  if (needRoster(p)) return;
+  chips($(p + 'tacFilters'), [
+    { label: t('fType'), opts: [{ v: 'all', label: t('all') }, ...Object.keys(C.types).map(k => ({ v: k, label: typeName(k) }))], cur: () => f.type, set: v => f.type = v },
+    { label: t('fQuality'), opts: qualityOpts(), cur: () => f.q, set: v => f.q = v },
+    ...(own ? [{ label: t('fShow'), opts: ownedOpts(), cur: () => f.owned, set: v => f.owned = v }] : []),
+  ], () => renderTacList(p, f, own));
+  const q = fold($(p + 'tacSearch').value.trim());
+  let list = C.tactics.filter(x => (f.type === 'all' || String(x.type) === f.type) && (!f.q || x.q === f.q) && matchQuery(x, q, true));
   if (own && f.owned) list = list.filter(x => own.has(x.id));
   list = sortItems(list, own);
-  $('tacGrid').innerHTML = list.length ? list.map(x => tacTile(x, own && own.get(x.id), own && !own.has(x.id) ? 'off' : '')).join('')
+  $(p + 'tacCount').innerHTML = t('countTactics', { n: `<b>${list.length}</b>` });
+  $(p + 'tacGrid').innerHTML = list.length ? list.map(x => tacTile(x, own && own.get(x.id), own && !own.has(x.id) ? 'off' : '', { noInfo: true })).join('')
     : `<div class="empty">${t('noTactics')}</div>`;
 }
 
@@ -734,16 +865,15 @@ function openPicker(kind, ti, si, k) {
   $('pickSearch').focus();
 }
 function renderPicker() {
-  const p = picking, q = $('pickSearch').value.trim().toLowerCase();
+  const p = picking, q = fold($('pickSearch').value.trim());
   $('pickTitle').textContent = t(p.kind === 'hero' ? 'pickHero' : 'pickTactic');
   const scopes = [['mine', 'scopeMine', state.mine], ['view', 'scopeView', state.view], ['all', 'scopeAll', true]].filter(s => s[2]);
-  $('pickScope').innerHTML = scopes.map(([v, key]) => `<button class="chip" data-scope="${v}" aria-pressed="${p.scope === v}">${t(key)}</button>`).join('');
+  $('pickScope').innerHTML = `<span class="seg" role="group">${scopes.map(([v, key]) => `<button type="button" data-scope="${v}" aria-pressed="${p.scope === v}">${t(key)}</button>`).join('')}</span>`;
   const src = p.scope === 'mine' ? state.mine : p.scope === 'view' ? state.view : null;
   const own = src && (p.kind === 'hero' ? src.heroes : src.tactics);
   let list = p.kind === 'hero' ? C.heroes : C.tactics;
   if (own) list = list.filter(x => own.has(x.id));
-  // 搜尋時各語系的名字都比對，貼別的語系的名字也找得到
-  if (q) list = list.filter(x => Object.values(x.n).some(n => n && n.toLowerCase().includes(q)));
+  if (q) list = list.filter(x => matchQuery(x, q));
   list = sortItems(list, own);
   const use = teamUsage(), used = p.kind === 'hero' ? use.heroes : use.tacs;
   $('pickGrid').innerHTML = list.map(x => (p.kind === 'hero' ? heroTile : tacTile)(x, own && own.get(x.id), used.has(x.id) ? 'off' : '')).join('')
@@ -830,8 +960,8 @@ function renderBuildings() {
   const s = state.bld, b = BT.find(x => x.id === s.id) || BT[0];
   const groups = {};
   for (const x of BT) (groups[x.tab] = groups[x.tab] || []).push(x);
-  $('bldList').innerHTML = Object.keys(groups).map(g => `<div class="bld-group"><span class="legend">${esc(txt(C.btabs[g]))}</span>`
-    + groups[g].map(x => `<button class="chip" data-bid="${x.id}" aria-pressed="${x.id === b.id}">${esc(nm(x))}</button>`).join('') + '</div>').join('');
+  $('bldList').innerHTML = '<div class="bld-groups">' + Object.keys(groups).map(g => `<div class="fgroup"><span class="flabel">${esc(txt(C.btabs[g]))}</span>`
+    + `<div class="seg wrap" role="group">${groups[g].map(x => `<button type="button" data-bid="${x.id}" aria-pressed="${x.id === b.id}">${esc(nm(x))}</button>`).join('')}</div></div>`).join('') + '</div>';
 
   const seasons = Object.keys(b.max).map(Number).sort((x, y) => x - y);
   const top = Math.max(...seasons.map(k => b.max[k]));
@@ -861,8 +991,8 @@ function renderBuildings() {
       out.push(`<button class="cond" data-bid="${y.id}">${esc(t('canBuild'))} ${esc(nm(y))}</button>`);
     return out.join('');
   };
-  if (fx.length) html += `<div class="row" style="margin-top:10px">${['cost', 'fx'].map(v =>
-    `<button class="chip" data-view="${v}" aria-pressed="${view === v}">${esc(t(v === 'cost' ? 'viewCost' : 'viewFx'))}</button>`).join('')}</div>`;
+  if (fx.length) html += `<div class="seg view-seg" role="group">${['cost', 'fx'].map(v =>
+    `<button type="button" data-view="${v}" aria-pressed="${view === v}">${esc(t(v === 'cost' ? 'viewCost' : 'viewFx'))}</button>`).join('')}</div>`;
   const head = view === 'cost'
     ? used.map(ri => `<th>${esc(txt(C.res[ri].n))}</th>`).join('') + `<th>${esc(t('time'))}</th><th class="l">${esc(t('req'))}</th>`
     : fx.map(f => `<th>${esc(txt(f.n))}</th>`).join('');
@@ -897,13 +1027,22 @@ function renderHeroExp() {
   $('expBody').innerHTML = html;
 }
 
-const DATA_TABS = ['buildings', 'exp'];
+// 兩大部分各有自己的分頁，切過去時回到那部分上次看的分頁；看哪一部分記在瀏覽器裡
+const MODE_KEY = 'sgroster.mode';
+const TABS = [...document.querySelectorAll('.tabs [role=tab]')];
+const modeOf = (tab) => TABS.find(b => b.dataset.tab === tab).dataset.mode;
+const lastTab = { share: 'heroes', data: 'dheroes' };
 function showTab(name) {
-  for (const b of document.querySelectorAll('[role=tab]')) b.setAttribute('aria-selected', b.dataset.tab === name);
-  for (const s of ['heroes', 'tactics', 'teams', ...DATA_TABS]) $('tab-' + s).hidden = s !== name;
-  // 建築、經驗跟分享字串無關，把字串框和說明收起來
-  for (const el of document.querySelectorAll('.share')) el.hidden = DATA_TABS.includes(name);
+  const mode = modeOf(name);
+  lastTab[mode] = name;
+  for (const b of document.querySelectorAll('.modes [role=tab]')) b.setAttribute('aria-selected', b.dataset.mode === mode);
+  for (const b of TABS) { b.setAttribute('aria-selected', b.dataset.tab === name); b.hidden = b.dataset.mode !== mode; }
+  for (const b of TABS) $('tab-' + b.dataset.tab).hidden = b.dataset.tab !== name;
+  // 遊戲資料跟分享字串無關，把字串框和說明收起來
+  for (const el of document.querySelectorAll('.share')) el.hidden = mode !== 'share';
+  store(MODE_KEY, mode);
 }
+const showMode = (mode) => showTab(lastTab[mode]);
 
 function applyLang() {
   document.documentElement.lang = lang;
@@ -955,7 +1094,8 @@ function skillDescHtml(sid, lv, star) {
       if (!stt) return '';
       const name = stt.n[lang] || stt.n['zh-Hans'];
       const shown = stt.t === 0 ? (C.stateTpl[lang] || '【{0}】').replace('{0}', name) : name;
-      return `<span class="st" title="${esc((stt.d && (stt.d[lang] || stt.d['zh-Hans'])) || '')}">${esc(shown)}</span>`;
+      const d = (stt.d && (stt.d[lang] || stt.d['zh-Hans'])) || '';
+      return d ? `<span class="st" role="button" tabindex="0" data-tip="${esc(d)}">${esc(shown)}</span>` : `<span class="st">${esc(shown)}</span>`;
     });
   return txt;
 }
@@ -1060,12 +1200,18 @@ function closeOnBackdrop(dlg) {
     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   };
   dlg.addEventListener('pointerdown', (e) => { downOutside = e.target === dlg && outside(e); });
-  dlg.addEventListener('click', (e) => { if (downOutside && e.target === dlg && outside(e)) dlg.close(); downOutside = false; });
+  dlg.addEventListener('click', (e) => {
+    if (downOutside && e.target === dlg && outside(e)) {
+      if (kwTip && dlg.contains(kwTip)) hideKwTip(); else dlg.close();
+    }
+    downOutside = false;
+  });
+  dlg.addEventListener('cancel', (e) => { if (kwTip && dlg.contains(kwTip)) { e.preventDefault(); hideKwTip(); } });
 }
 closeOnBackdrop($('detail'));
 closeOnBackdrop($('picker'));
-$('heroGrid').addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('hero', +el.dataset.id); });
-$('tacGrid').addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('tac', +el.dataset.id); });
+for (const g of ['heroGrid', 'dheroGrid']) $(g).addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('hero', +el.dataset.id); });
+for (const g of ['tacGrid', 'dtacGrid']) $(g).addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) openDetail('tac', +el.dataset.id); });
 
 // ---------- 編隊拖曳交換 ----------
 // 滑鼠：按住卡片或戰法拖過去；手機：拖卡片右上角的 ⠿（才不會跟捲動頁面衝突）。
@@ -1185,6 +1331,7 @@ $('teams').addEventListener('click', (e) => {
   openPicker(el.dataset.pick, +el.dataset.team, +el.dataset.slot, +(el.dataset.k || 0));
 });
 document.querySelector('.tabs').onclick = (e) => { const b = e.target.closest('[role=tab]'); if (b) showTab(b.dataset.tab); };
+document.querySelector('.modes').onclick = (e) => { const b = e.target.closest('[role=tab]'); if (b) showMode(b.dataset.mode); };
 function selectBuilding(id) { state.bld = { id, from: null, to: null, view: state.bld.view }; renderBuildings(); }
 $('bldList').onclick = (e) => { const b = e.target.closest('[data-bid]'); if (b) selectBuilding(+b.dataset.bid); };
 $('bldBody').onclick = (e) => {
@@ -1197,6 +1344,48 @@ $('bldBody').onclick = (e) => {
 $('bldBody').onchange = (e) => { const el = e.target.closest('[data-bl]'); if (el) { state.bld[el.dataset.bl] = +el.value; renderBuildings(); } };
 $('expBody').onchange = (e) => { const el = e.target.closest('[data-el]'); if (el) { state.exp[el.dataset.el] = +el.value; renderHeroExp(); } };
 $('pickSearch').oninput = renderPicker;
+$('heroSearch').oninput = $('dheroSearch').oninput = renderHeroes;
+$('tacSearch').oninput = $('dtacSearch').oninput = renderTactics;
+
+// 關鍵字說明：點關鍵字出現，再點任何地方（包括同一個關鍵字）消失；滑鼠移上去也會出現。
+// 放進關鍵字所在的 dialog 裡，不然會被 dialog（最上層）蓋住。
+let kwTip = null, kwFor = null, kwPinned = false;
+function hideKwTip() { if (kwTip) kwTip.remove(); kwTip = kwFor = null; kwPinned = false; }
+function showKwTip(el) {
+  hideKwTip();
+  kwTip = document.createElement('div');
+  kwTip.className = 'kw-tip';
+  kwTip.innerHTML = `<b>${esc(el.textContent)}</b>${esc(el.dataset.tip)}`;
+  (el.closest('dialog') || document.body).appendChild(kwTip);
+  kwFor = el;
+  const r = el.getBoundingClientRect(), w = kwTip.offsetWidth, h = kwTip.offsetHeight;
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), window.innerWidth - w - 8);
+  const top = r.bottom + 6 + h <= window.innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h);
+  kwTip.style.left = left + 'px'; kwTip.style.top = top + 'px';
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('.st[data-tip]');
+  if (el && !(kwFor === el && kwPinned)) { showKwTip(el); kwPinned = true; }
+  else if (kwTip && !e.target.closest('.kw-tip')) hideKwTip();
+});
+document.addEventListener('keydown', (e) => {
+  const el = e.target.closest && e.target.closest('.st[data-tip]');
+  if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showKwTip(el); kwPinned = true; }
+  else if (e.key === 'Escape' && kwTip && !kwTip.closest('dialog')) hideKwTip();   // 在視窗裡的交給 dialog 的 cancel 處理（只關說明）
+});
+if (matchMedia('(hover: hover)').matches) {
+  document.addEventListener('mouseover', (e) => {
+    const el = e.target.closest('.st[data-tip]');
+    if (el && el !== kwFor && !kwPinned) showKwTip(el);
+  });
+  document.addEventListener('mouseout', (e) => {
+    const el = e.target.closest('.st[data-tip]');
+    if (el && el === kwFor && !kwPinned && !(e.relatedTarget && el.contains(e.relatedTarget))) hideKwTip();
+  });
+}
+// 捲動、關掉視窗、重畫內容時收起來，不然會飄在原地
+document.addEventListener('scroll', () => { if (kwTip) hideKwTip(); }, true);
+for (const d of document.querySelectorAll('dialog')) d.addEventListener('close', () => { if (kwTip && d.contains(kwTip)) hideKwTip(); });
 $('pickScope').onclick = (e) => { const b = e.target.closest('[data-scope]'); if (b) { picking.scope = b.dataset.scope; renderPicker(); } };
 $('pickGrid').onclick = (e) => { const el = e.target.closest('.tile'); if (el) { choose(+el.dataset.id); $('picker').close(); } };
 $('pickClear').onclick = () => { choose(0); $('picker').close(); };
@@ -1218,7 +1407,9 @@ if (!('DecompressionStream' in window) || !('CompressionStream' in window)) $('o
   if (!state.view && state.mine) state.view = state.mine;
   $('help').open = !state.view;            // 還沒有任何字串時，先把使用說明打開
   renderAll();
-  if (did === 'teams') showTab('teams');
+  // 網址帶字串（別人分享的）就看分享區；不然回到上次看的那部分
+  if (did) showTab(did === 'teams' ? 'teams' : 'heroes');
+  else showMode(load(MODE_KEY) === 'data' ? 'data' : 'share');
   // 第一次來（還沒選過語言）：先請使用者選語言，依瀏覽器猜的那個標成預設
   if (!load(LANG_KEY)) {
     $('langPickBtns').innerHTML = LANGS.map(([v, label]) =>

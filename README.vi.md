@@ -1,31 +1,39 @@
 [繁體中文](README.md) | [简体中文](README.zh-CN.md) | [English](README.en.md) | **Tiếng Việt**
 
-# Chia sẻ Tướng & Chiến pháp
+# Công cụ Tam Quốc Chí: Vương Chiến
 
-Xuất tướng và chiến pháp bạn đang có (kèm cấp và sao) cùng năm đội hình hiện tại thành một dòng chữ để gửi
-cho bạn bè. Dán vào trang web để xem người khác có gì, xếp đội ra sao, hoặc tự xếp đội rồi gửi liên kết.
+Trang công cụ cho Tam Quốc Chí: Vương Chiến, gồm hai phần:
 
-## Cách dùng
+- **Chia sẻ & Đội hình**: xuất tướng và chiến pháp bạn đang có (kèm cấp và sao) cùng năm đội hình hiện tại thành
+  một dòng chữ để gửi cho bạn bè. Dán vào trang để xem người khác có gì, xếp đội ra sao, hoặc tự xếp đội rồi gửi liên kết.
+- **Dữ liệu game**: đồ giám tướng và chiến pháp, tài nguyên và thời gian nâng cấp công trình, kinh nghiệm tướng.
+
+## Cách xuất mã
 
 1. Tải `sg-roster-export.exe` (Windows) ở [Releases](../../releases/latest).
 2. Trong giả lập, bật **ADB** và đặt độ phân giải **1600×900 ngang**. Để trò chơi ở bản đồ lớn (hoặc trong thành),
    đóng mọi cửa sổ.
 3. Chạy exe, mất khoảng 20 giây (đừng chạm vào giả lập), xong sẽ hiện mã chia sẻ (`SG2…`) và tự sao chép.
-4. Mở trang web, dán mã rồi bấm Tải.
+4. Mở mục Chia sẻ & Đội hình trên trang, dán mã rồi bấm Tải.
 
-Trên trang web có thể:
+## Chia sẻ & Đội hình
 
-- Xem tướng, chiến pháp; lọc theo phe, phẩm chất, binh chủng, loại chiến pháp. Thẻ tướng hiện các binh chủng tướng dùng được;
-  bản Hoàng đế và bản SP có biểu tượng giống trong trò chơi. Bấm vào để xem thuộc tính (ban đầu, tăng mỗi cấp)
-  và hiệu quả chiến pháp, tính như trong trò chơi, chỉnh được cấp và sao.
+- Xem tướng, chiến pháp đang có: tìm theo tên (chiến pháp tìm được cả theo hiệu quả), lọc theo phe, phẩm chất,
+  binh chủng, loại chiến pháp.
 - Xếp đội: năm đội, mỗi đội ba tướng, mỗi tướng hai chiến pháp, chọn trận hình (hiện hiệu quả của trận hình và tỷ lệ bị đánh
   của từng vị trí); kéo tướng hoặc chiến pháp để đổi chỗ.
   "Sao chép liên kết đội hình" và "Sao chép dạng chữ" chỉ chia sẻ đội hình, không kèm danh sách của bạn.
 - Bấm "Đặt là của tôi" để lưu mã của mình; khi xem đội hình người khác sẽ đánh dấu tướng, chiến pháp bạn chưa có.
+
+## Dữ liệu game
+
+- Đồ giám tướng và chiến pháp: toàn bộ tướng và chiến pháp, tìm và lọc như trên. Thẻ tướng hiện các binh chủng tướng dùng được;
+  bản Đế và bản SP có biểu tượng giống trong trò chơi. Bấm vào để xem thuộc tính (ban đầu, tăng mỗi cấp)
+  và hiệu quả chiến pháp, tính như trong trò chơi, chỉnh được cấp và sao; bấm vào từ khóa trong mô tả để xem giải thích.
 - Công trình: tài nguyên, thời gian và điều kiện (cấp công trình, mùa, đại sự thiên hạ) cho từng cấp của mỗi công trình;
   chọn cấp hiện tại và cấp mục tiêu để tính tổng. Có cả hiệu quả và mục mở khóa của từng cấp, ví dụ giới hạn cấp tướng,
   giới hạn cấp chiến pháp, quân bị, nâng phẩm trang bị và công trình có thể xây của Phủ Sở.
-- Kinh nghiệm tướng: kinh nghiệm mỗi cấp, cộng dồn, giới hạn binh, và cấp Phủ Sở cần để lên cấp đó.
+- Kinh nghiệm tướng: kinh nghiệm mỗi cấp, cộng dồn, lãnh quân, và cấp Phủ Sở cần để lên cấp đó.
 - Số liệu công trình và kinh nghiệm lấy từ dữ liệu game, chưa tính khoa học, tăng cường hay tăng tốc.
 
 Trang có tiếng Trung phồn thể, giản thể, tiếng Anh và tiếng Việt, tự chọn theo ngôn ngữ trình duyệt; đổi ở góc trên bên phải.
