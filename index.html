@@ -1164,6 +1164,48 @@ table.dt tr.in td:first-child { box-shadow: inset 3px 0 0 var(--gold); }
 table.dt tr.lock td { color: var(--muted); opacity: .72; }
 table.dt td.chg { color: var(--gold); font-weight: 700; }
 
+/* 戰鷹：品質顏色照遊戲說明文字裡的（N 綠、R 藍、SR 紫、SSR 金），UR 紅 */
+.eq { display: inline-block; min-width: 2.4em; padding: 0 5px; border-radius: 5px; border: 1px solid currentColor;
+  font-size: 11.5px; font-weight: 700; line-height: 1.5; text-align: center; letter-spacing: .02em; }
+.eq1 { color: #3f9a6e; } .eq2 { color: #4a8fc0; } .eq3 { color: #a066c4; } .eq4 { color: #c9952f; } .eq5 { color: #d9534f; }
+.seg button[aria-pressed="true"] .eq { color: var(--gold-ink); }
+.eg-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.eg-kinds button { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px 5px 6px; border-radius: 999px; font-weight: 600; }
+.eg-kinds img { width: 34px; height: 34px; object-fit: contain; border-radius: 50%; background: var(--panel-2); }
+.eg-kinds button[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-soft); color: var(--ink); box-shadow: 0 0 0 1px var(--gold-ring); }
+.eg-desc { color: var(--ink-soft); font-size: 13.5px; line-height: 1.7; margin: 10px 0 0; }
+/* 控制列：捲動時黏在畫面上方，下面的表格隨時可以調等級 */
+.eg-bar { position: sticky; top: 0; z-index: 6; margin: 14px -16px 0; padding: 10px 16px 8px;
+  background: var(--panel); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); box-shadow: 0 6px 12px -10px rgba(0,0,0,.45); }
+.eg-bar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; }
+.eg-bar-row label { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-soft); font-weight: 500; }
+.eg-bar-row b { color: var(--gold); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.eg-bar-row input[type=range] { width: 150px; accent-color: var(--gold); cursor: pointer; }
+.eg-jump { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; scrollbar-width: none; }
+.eg-jump::-webkit-scrollbar { display: none; }
+.eg-jump button { flex: none; padding: 2px 10px; font-size: 12px; border-radius: 999px; color: var(--muted); background: var(--panel-2); }
+.eg-jump button:hover { color: var(--gold); border-color: var(--gold); }
+.eg-qpick { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.eg-qpick .flabel { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
+.eg-h { font-family: var(--font-display); font-size: 17px; margin: 22px 0 2px; }
+.eg-h small { font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.eg-warn { margin: 12px 0 0; color: var(--bad); font-size: 13px; font-weight: 600; }
+.eg-skills { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.eg-up { margin: 10px 0 0; padding: 8px 0 0 18px; border-top: 1px dashed var(--line); font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.eg-up li.on { color: var(--gold); font-weight: 600; }
+.eg-tbl .st { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: var(--muted); }
+.eg-tbl .st:hover { color: var(--gold); }
+.eg-tbl { max-height: none; }
+.eg-skills > *, .eg-rand > *, .eg-exp > * { min-width: 0; }   /* 長名字（越南文）時表格自己捲動，不把整頁撐寬 */
+.eg-rand { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
+.eg-score table.dt td { text-align: left; }
+.eg-base { max-width: 460px; }
+.eg-exp { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
+.eg-exp .tbl-scroll { max-height: 420px; }
+.eg-sys { margin-top: 22px; }
+.eg-sys summary { cursor: pointer; font-weight: 700; color: var(--gold); }
+.eg-sys .fm-desc { margin-top: 10px; font-size: 13px; line-height: 1.8; }
+
 .cond {
   display: inline-block;
   font: inherit;
@@ -1189,6 +1231,16 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
   /* 越南文加上 beta 標放不下一行，窄螢幕讓字換行 */
   .modes button { flex: 1 1 auto; min-width: 0; padding: 8px 10px; gap: 6px; white-space: normal; line-height: 1.2; }
   .modes button svg { display: none; }
+  .eg-bar { margin: 12px -16px 0; padding: 8px 12px 6px; }
+  .eg-bar-row { gap: 6px 12px; }
+  .eg-bar-row input[type=range] { width: 110px; }
+  .eg-bar-row label, .eg-qpick .flabel { white-space: nowrap; }
+  .eg-qpick .seg button { padding: 4px 7px; }
+  .eg-qpick { flex-basis: 100%; flex-wrap: nowrap; }
+  .eg-qpick .flabel, .eg-qpick .seg { flex: none; }
+  .eg-qpick .flabel { width: auto; }
+  .eg-tbl table.dt th, .eg-tbl table.dt td { padding: 6px 7px; }
+  .eg-tbl table.dt .l { white-space: normal; min-width: 6em; }
   .fgroups { gap: 8px; }
   .fgroup { width: 100%; }
   .flabel { flex: none; width: 4.2em; white-space: normal; line-height: 1.25; }
@@ -1261,6 +1313,7 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
     <button role="tab" data-tab="dheroes" data-mode="data" aria-selected="false" data-i18n="tabCodexHeroes" hidden></button>
     <button role="tab" data-tab="dtactics" data-mode="data" aria-selected="false" data-i18n="tabCodexTactics" hidden></button>
     <button role="tab" data-tab="recs" data-mode="data" aria-selected="false" data-i18n="tabRecs" hidden></button>
+    <button role="tab" data-tab="eagle" data-mode="data" aria-selected="false" data-i18n="tabEagle" hidden></button>
     <button role="tab" data-tab="buildings" data-mode="data" aria-selected="false" data-i18n="tabBuildings" hidden></button>
     <button role="tab" data-tab="exp" data-mode="data" aria-selected="false" data-i18n="tabHeroExp" hidden></button>
   </nav>
@@ -1294,6 +1347,9 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
       <div class="fgroups" id="recFilters"></div>
     </div>
     <div class="teams" id="recList"></div>
+  </section>
+  <section id="tab-eagle" hidden>
+    <div class="panel" id="eagleBody"></div>
   </section>
   <section id="tab-heroes">
     <div class="filters" id="heroPanel">
@@ -1401,7 +1457,7 @@ const I18N = {
     opens: '開放', viewCost: '升級消耗', viewFx: '建築效果', canBuild: '可建造', fxNote: '效果是升到那一級後的數值，金色是這一級有變的。',
     expTo: '升到這一級', expCum: '從 1 級累計', troopCap: '帶兵上限', palaceNeed: '所需{b}等級', expNeed: '需要經驗',
     expNote: '經驗取自設定表；武將等級上限由{b}等級決定。',
-    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，建築升級的資源和時間，武將升級經驗。',
+    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，戰鷹，建築升級的資源和時間，武將升級經驗。',
     codePh: '貼上分享字串：武將戰法（SG…）或配隊（SGT1…）', load: '載入', setMine: '設為我的',
     setMineTip: '之後看別人的配隊時，會標出你沒有的武將、戰法', copyRoster: '複製這份的連結',
     tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊', modeShare: '分享與配隊', modeData: '遊戲資料', tabCodexHeroes: '武將圖鑑', tabCodexTactics: '戰法圖鑑',
@@ -1409,6 +1465,13 @@ const I18N = {
     // 推薦陣容：tabRecs、recNone 是遊戲文字表的 Team_LineUpTips_2、Team_LineUpTips_27
     tabRecs: '推薦陣容', recNone: '找不到符合的推薦陣容', searchRec: '搜尋陣容名稱、武將、戰法', countRecs: '{n} 組',
     recWith: '武將', recOwnedAll: '武將都擁有', recOfHero: '推薦陣容（{n} 組）',
+    // 戰鷹：欄位名多半用遊戲文字（catalog 的 eagle.txt），這裡是網頁自己的說明
+    tabEagle: '戰鷹', eagleLv: '戰鷹等級', eagleSkillQ: '技能品質', eagleAttrLv: '屬性等級 {n}', eagleExp: '升級經驗',
+    eagleSkillNote: '訓鷹完成時從這兩個技能隨機得到一個；技能每 10 級強化一次。',
+    eagleBaseNote: '部隊中所有武將都受影響。技能和三條隨機屬性都是 SSR 時為 UR，否則跟技能品質相同。',
+    eagleRandNote: '每組隨機得到一條，同類屬性不重複；戰鷹 {l} 級時各提升一次。點屬性名稱看說明。',
+    eagleScoreNote: '技能分數加上三條隨機屬性的分數，照門檻決定基礎屬性的品質。',
+    eagleCapNote: '戰鷹等級上限一開始是 {n} 級，要在修學所研究才能提高；技能等級上限看戰鷹等級。',
     needRoster: '還沒載入武將戰法字串。照上面的說明匯出後貼進來，這裡就會列出持有的武將、戰法；全部武將、戰法在「遊戲資料」的圖鑑。',
     all: '全部', wei: '魏', shu: '蜀', wu: '吳', qun: '群', allQuality: '全部品質', q4: 'SSR', q3: 'SR', allTypes: '全部類型',
     ownedOnly: '只看擁有', showAll: '也列出沒有的', noImage: '沒有圖',
@@ -1463,13 +1526,19 @@ const I18N = {
     opens: '开放', viewCost: '升级消耗', viewFx: '建筑效果', canBuild: '可建造', fxNote: '效果是升到那一级后的数值，金色是这一级有变化的。',
     expTo: '升到这一级', expCum: '从 1 级累计', troopCap: '带兵上限', palaceNeed: '所需{b}等级', expNeed: '需要经验',
     expNote: '经验取自配置表；武将等级上限由{b}等级决定。',
-    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，建筑升级的资源和时间，武将升级经验。',
+    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，战鹰，建筑升级的资源和时间，武将升级经验。',
     codePh: '粘贴分享字符串：武将战法（SG…）或配队（SGT1…）', load: '载入', setMine: '设为我的',
     setMineTip: '之后查看别人的配队时，会标出你没有的武将、战法', copyRoster: '复制这份的链接',
     tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队', modeShare: '分享与配队', modeData: '游戏资料', tabCodexHeroes: '武将图鉴', tabCodexTactics: '战法图鉴',
     fFaction: '阵营', fQuality: '品质', fType: '类型', fShow: '显示', countHeroes: '{n} 名武将', countTactics: '{n} 个战法',
     tabRecs: '推荐阵容', recNone: '找不到符合的推荐阵容', searchRec: '搜索阵容名称、武将、战法', countRecs: '{n} 组',
     recWith: '武将', recOwnedAll: '武将都拥有', recOfHero: '推荐阵容（{n} 组）',
+    tabEagle: '战鹰', eagleLv: '战鹰等级', eagleSkillQ: '技能品质', eagleAttrLv: '属性等级 {n}', eagleExp: '升级经验',
+    eagleSkillNote: '训鹰完成时从这两个技能随机获得一个；技能每 10 级强化一次。',
+    eagleBaseNote: '部队中所有武将都受影响。技能和三条随机属性都是 SSR 时为 UR，否则与技能品质相同。',
+    eagleRandNote: '每组随机获得一条，同类属性不重复；战鹰 {l} 级时各提升一次。点属性名称看说明。',
+    eagleScoreNote: '技能分数加上三条随机属性的分数，按门槛决定基础属性的品质。',
+    eagleCapNote: '战鹰等级上限一开始是 {n} 级，要在修学所研究才能提高；技能等级上限看战鹰等级。',
     needRoster: '还没载入武将战法字符串。按上面的说明导出后粘贴进来，这里就会列出拥有的武将、战法；全部武将、战法在「游戏资料」的图鉴。',
     all: '全部', wei: '魏', shu: '蜀', wu: '吴', qun: '群', allQuality: '全部品质', q4: 'SSR', q3: 'SR', allTypes: '全部类型',
     ownedOnly: '只看拥有', showAll: '也列出没有的', noImage: '没有图',
@@ -1524,13 +1593,19 @@ const I18N = {
     opens: 'Unlocks', viewCost: 'Upgrade cost', viewFx: 'Effects', canBuild: 'Can build', fxNote: 'Effects are the values after reaching that level; gold marks the ones that change at that level.',
     expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop Capacity', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
     expNote: 'EXP comes from the game data; the general level cap depends on the {b} level.',
-    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, building upgrade costs and general EXP.',
+    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, War Eagles, building upgrade costs and general EXP.',
     codePh: 'Paste a share code: roster (SG…) or teams (SGT1…)', load: 'Load', setMine: 'Set as mine',
     setMineTip: 'When viewing other people\'s teams, generals and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
     tabHeroes: 'Generals', tabTactics: 'Tactics', tabTeams: 'Teams', modeShare: 'Roster & Teams', modeData: 'Game Data', tabCodexHeroes: 'General Codex', tabCodexTactics: 'Tactic Encyclopedia',
     fFaction: 'Faction', fQuality: 'Quality', fType: 'Type', fShow: 'Show', countHeroes: '{n} generals', countTactics: '{n} tactics',
     tabRecs: 'Recommended Lineup', recNone: 'No matching recommended Lineup found', searchRec: 'Search lineup, general or tactic', countRecs: '{n} lineups',
     recWith: 'General', recOwnedAll: 'All generals owned', recOfHero: 'Recommended Lineups ({n})',
+    tabEagle: 'War Eagles', eagleLv: 'War Eagle Lv.', eagleSkillQ: 'Skill quality', eagleAttrLv: 'Attribute Lv.{n}', eagleExp: 'Level-up EXP',
+    eagleSkillNote: 'A trained eagle gets one of these two skills at random. The skill is enhanced every 10 levels.',
+    eagleBaseNote: 'Applies to every general in the troop. UR when the skill and all three random attributes are SSR; otherwise the same quality as the skill.',
+    eagleRandNote: 'One random attribute from each group, with no duplicate types. All of them improve at War Eagle Lv.{l}. Tap an attribute name for details.',
+    eagleScoreNote: 'Skill score plus the scores of the three random attributes; the thresholds decide the base attribute quality.',
+    eagleCapNote: 'The War Eagle level cap starts at {n} and is raised by research at the Academy. The skill level cap depends on the War Eagle level.',
     needRoster: 'No roster loaded. Export one as described above and paste it here to list the generals and tactics it owns. Every general and tactic is in the codex under Game Data.',
     all: 'All', wei: 'Wei', shu: 'Shu', wu: 'Wu', qun: 'Neutral', allQuality: 'All quality', q4: 'SSR', q3: 'SR', allTypes: 'All types',
     ownedOnly: 'Owned only', showAll: 'Show all', noImage: 'No image',
@@ -1585,13 +1660,19 @@ const I18N = {
     opens: 'Mở khóa', viewCost: 'Chi phí nâng cấp', viewFx: 'Hiệu quả', canBuild: 'Có thể xây', fxNote: 'Hiệu quả là giá trị sau khi lên cấp đó; màu vàng là giá trị thay đổi ở cấp đó.',
     expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Lãnh quân', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
     expNote: 'Kinh nghiệm lấy từ dữ liệu game; giới hạn cấp tướng phụ thuộc cấp {b}.',
-    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, chi phí nâng cấp công trình, kinh nghiệm tướng.',
+    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, Chiến Ưng, chi phí nâng cấp công trình, kinh nghiệm tướng.',
     codePh: 'Dán mã chia sẻ: tướng & chiến pháp (SG…) hoặc đội hình (SGT1…)', load: 'Tải', setMine: 'Đặt là của tôi',
     setMineTip: 'Khi xem đội hình của người khác, tướng và chiến pháp bạn chưa có sẽ được đánh dấu', copyRoster: 'Sao chép liên kết',
     tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình', modeShare: 'Chia sẻ & Đội hình', modeData: 'Dữ liệu game', tabCodexHeroes: 'Đồ giám Tướng', tabCodexTactics: 'Đồ giám Chiến pháp',
     fFaction: 'Phe', fQuality: 'Phẩm chất', fType: 'Loại', fShow: 'Hiển thị', countHeroes: '{n} tướng', countTactics: '{n} chiến pháp',
     tabRecs: 'Đội hình gợi ý', recNone: 'Không tìm thấy đội hình gợi ý phù hợp', searchRec: 'Tìm đội hình, tướng hoặc chiến pháp', countRecs: '{n} đội hình',
     recWith: 'Tướng', recOwnedAll: 'Có đủ tướng', recOfHero: 'Đội hình gợi ý ({n})',
+    tabEagle: 'Chiến Ưng', eagleLv: 'Cấp Chiến Ưng', eagleSkillQ: 'Phẩm chất kỹ năng', eagleAttrLv: 'Cấp thuộc tính {n}', eagleExp: 'Kinh nghiệm thăng cấp',
+    eagleSkillNote: 'Sau khi Huấn Ưng, nhận ngẫu nhiên 1 trong 2 kỹ năng này; kỹ năng được cường hóa mỗi 10 cấp.',
+    eagleBaseNote: 'Áp dụng cho mọi tướng trong đội. Là UR khi kỹ năng và cả 3 thuộc tính ngẫu nhiên đều SSR; nếu không thì cùng phẩm chất với kỹ năng.',
+    eagleRandNote: 'Mỗi nhóm nhận ngẫu nhiên 1 dòng, thuộc tính cùng loại không trùng lặp; tăng mỗi khi Chiến Ưng đạt cấp {l}. Nhấn vào tên thuộc tính để xem giải thích.',
+    eagleScoreNote: 'Điểm kỹ năng cộng điểm 3 thuộc tính ngẫu nhiên; đạt ngưỡng sẽ quyết định phẩm chất thuộc tính cơ bản.',
+    eagleCapNote: 'Giới hạn cấp Chiến Ưng ban đầu là {n}, nâng bằng nghiên cứu ở Tu Học Sở; giới hạn cấp kỹ năng tùy cấp Chiến Ưng.',
     needRoster: 'Chưa tải mã. Xuất mã theo hướng dẫn ở trên rồi dán vào đây để xem tướng và chiến pháp đang có. Toàn bộ tướng và chiến pháp nằm trong đồ giám ở mục Dữ liệu game.',
     all: 'Tất cả', wei: 'Ngụy', shu: 'Thục', wu: 'Ngô', qun: 'Quần', allQuality: 'Mọi phẩm chất', q4: 'SSR', q3: 'SR', allTypes: 'Mọi loại',
     ownedOnly: 'Chỉ đã có', showAll: 'Hiện tất cả', noImage: 'Không có ảnh',
@@ -1644,6 +1725,7 @@ const state = {
   heroFilter: { f: 'all', q: 0, st: 0, owned: true },
   tacFilter: { type: 'all', q: 0, owned: true },
   dheroFilter: { f: 'all', q: 0, st: 0 }, dtacFilter: { type: 'all', q: 0 }, recFilter: { st: 0, hero: 0, own: false },
+  eagle: { kind: 0, lv: 40, q: 4, slv: 20 },
   bld: { id: (C.buildings && C.buildings[0] && C.buildings[0].id) || 0, from: null, to: null },
   exp: { from: 1, to: null },
 };
@@ -2085,6 +2167,84 @@ function renderHeroExp() {
   $('expBody').innerHTML = html;
 }
 
+// ---------- 戰鷹 ----------
+// 資料和算法見 build_web.eagle_data（照遊戲 EagleModule）。品質：基礎屬性 N～UR（1～5）、技能 N～SSR（1～4）、
+// 隨機屬性 R～SSR（2～4）。技能每 10 級換一階（Lv.1、10、20 起用的技能不同），數值照技能等級。
+const EQ = ['', 'N', 'R', 'SR', 'SSR', 'UR'];
+const ET = (k) => txt(C.eagle && C.eagle.txt[k]);
+const eqTag = (q) => `<span class="eq eq${q}">${EQ[q]}</span>`;
+const egVal = (a, row, qi) => { const v = a.v[row][qi]; return a.pc ? '+' + (v / 100).toFixed(2) + '%' : '+' + v; };
+const egRich = (s) => esc(s).replace(/\{hl\}/g, '<b class="num">').replace(/\{dim\}/g, '<b class="dim">').replace(/\{\/\}/g, '</b>').replace(/\r?\n/g, '<br>');
+function renderEagle() {
+  const E = C.eagle, body = $('eagleBody');
+  if (!E) return;
+  const s = state.eagle;
+  if (!E.kinds.some(k => k.id === s.kind)) s.kind = E.kinds[0].id;
+  const k = E.kinds.find(k => k.id === s.kind);
+  body.innerHTML = `<div class="data-head"><h2>${esc(t('tabEagle'))}</h2><div class="dt-sub">${esc(ET('effect'))}</div></div>
+    <div class="eg-kinds" role="group" aria-label="${esc(ET('kind'))}">${E.kinds.map(x => `<button type="button" data-eg-kind="${x.id}" aria-pressed="${x.id === s.kind}">
+      ${x.img ? `<img src="img/${x.img}" alt="">` : ''}<span>${esc(txt(x.n))}</span></button>`).join('')}</div>
+    ${txt(k.d) ? `<p class="eg-desc">${esc(txt(k.d))}</p>` : ''}
+    <div class="eg-bar" id="egBar">
+      <div class="eg-bar-row">
+        <label>${esc(t('eagleLv'))} <input type="range" min="1" max="${E.exp.length}" value="${s.lv}" data-eg="lv"> <b id="egVal_lv">Lv.${s.lv}</b></label>
+        <label>${esc(ET('skillLv'))} <input type="range" min="1" max="${E.skillExp.length}" value="${s.slv}" data-eg="slv"> <b id="egVal_slv">Lv.${s.slv}</b></label>
+        <span class="eg-qpick"><span class="flabel">${esc(t('eagleSkillQ'))}</span><span class="seg" role="group">${[1, 2, 3, 4].map(q =>
+          `<button type="button" data-eg-q="${q}" aria-pressed="${q === s.q}">${eqTag(q)}</button>`).join('')}</span></span>
+      </div>
+      <nav class="eg-jump">${[['egSkill', ET('skill')], ['egBase', ET('base')], ['egRand', ET('rand')], ['egScore', ET('score')], ['egExp', t('eagleExp')], ['egSys', ET('sys')]]
+        .map(([id, label]) => `<button type="button" data-eg-jump="${id}">${esc(label)}</button>`).join('')}</nav>
+    </div>
+    <div id="egDyn"></div>
+    <details class="eg-sys" id="egSys"><summary>${esc(ET('sys'))}</summary><div class="fm-desc">${egRich(ET('sysDesc'))}</div></details>`;
+  renderEagleDyn();
+}
+function renderEagleDyn() {
+  const E = C.eagle, s = state.eagle, k = E.kinds.find(k => k.id === s.kind);
+  const stage = s.slv >= 20 ? 2 : s.slv >= 10 ? 1 : 0;
+  const needLv = E.skillExp[s.slv - 1][1], attrLv = 1 + E.randUp.filter(l => s.lv >= l).length;
+  let html = needLv > s.lv ? `<p class="eg-warn">${esc(ET('needLv').replace('{0}', needLv))}（${esc(ET('skillLv'))} Lv.${s.slv}）</p>` : '';
+  // 技能：這個種類的兩個技能（訓鷹時隨機給一個）
+  html += `<h3 class="eg-h" id="egSkill">${esc(ET('skill'))}</h3><p class="dt-sub">${esc(t('eagleSkillNote'))}</p><div class="eg-skills">` + k.sk.map(sk => {
+    const sid = sk.q[s.q][stage], sk0 = C.skills[sid];
+    if (!sk0) return '';
+    const rate = castRate(sid, s.slv, 0);
+    return `<div class="skill"><h3>${esc(txt(sk0.n))} ${eqTag(s.q)}</h3>
+      <div class="dt-sub">${esc(typeName(sk0.t))}${rate ? ` · ${esc(ET('rate'))} ${rate}` : ''}</div>
+      <div class="desc">${skillDescHtml(sid, s.slv, 0)}</div>
+      <ul class="eg-up">${sk.up.map((u, i) => `<li class="${stage > i ? 'on' : ''}">${esc(txt(u))}</li>`).join('')}</ul></div>`;
+  }).join('') + '</div>';
+  // 基礎屬性：品質 N～UR，照戰鷹等級
+  html += `<h3 class="eg-h" id="egBase">${esc(ET('base'))} <small>Lv.${s.lv}</small></h3><p class="dt-sub">${esc(t('eagleBaseNote'))}</p>
+    <div class="tbl-scroll eg-tbl eg-base"><table class="dt"><thead><tr><th class="l"></th>${E.base.map(a => `<th>${esc(txt(a.n))}</th>`).join('')}</tr></thead><tbody>`
+    + [1, 2, 3, 4, 5].map(q => `<tr><td class="l">${eqTag(q)}</td>${E.base.map(a => `<td>${egVal(a, s.lv - 1, q - 1)}</td>`).join('')}</tr>`).join('')
+    + '</tbody></table></div>';
+  // 隨機屬性：三組各隨機一條，品質 R～SR～SSR；屬性等級在戰鷹 20、30、40 級各升一次
+  html += `<h3 class="eg-h" id="egRand">${esc(ET('rand'))} <small>${esc(t('eagleAttrLv', { n: attrLv }))}</small></h3>
+    <p class="dt-sub">${esc(t('eagleRandNote', { l: E.randUp.join(' / ') }))}</p><div class="eg-rand">` + E.rand.map((g, gi) =>
+    `<div class="tbl-scroll eg-tbl"><table class="dt"><thead><tr><th class="l">${esc(ET('rand' + (gi + 1)))}</th>${[2, 3, 4].map(q => `<th>${eqTag(q)}</th>`).join('')}</tr></thead><tbody>`
+    + g.map(a => `<tr><td class="l">${txt(a.d) ? `<span class="st" role="button" tabindex="0" data-tip="${esc(txt(a.d))}">${esc(txt(a.n))}</span>` : esc(txt(a.n))}</td>${[0, 1, 2].map(qi => `<td>${egVal(a, attrLv - 1, qi)}</td>`).join('')}</tr>`).join('')
+    + '</tbody></table></div>').join('') + '</div>';
+  // 綜合評分：技能＋三條隨機屬性的分數，決定基礎屬性的品質
+  const sc = k.sk[0].sc, rg = E.score.range;
+  html += `<h3 class="eg-h" id="egScore">${esc(ET('score'))}</h3><p class="dt-sub">${esc(t('eagleScoreNote'))}</p>
+    <div class="tbl-scroll eg-tbl eg-score"><table class="dt"><tbody>
+      <tr><td class="l">${esc(ET('skill'))}</td>${[1, 2, 3, 4].map(q => `<td>${eqTag(q)} ${sc[q]}</td>`).join('')}<td></td></tr>
+      <tr><td class="l">${esc(ET('rand'))}</td><td></td>${[2, 3, 4].map(q => `<td>${eqTag(q)} ${E.score.rand[q]}</td>`).join('')}<td></td></tr>
+      <tr><td class="l">${esc(ET('base'))}</td>${[1, 2, 3, 4, 5].map(q => `<td>${eqTag(q)} ≥${rg[q]}</td>`).join('')}</tr>
+    </tbody></table></div>`;
+  // 升級經驗：戰鷹等級、技能等級（技能等級上限看戰鷹等級）
+  const cum = (arr) => { let a = 0; return arr.map(v => (a += v)); };
+  const ce = cum(E.exp), cs = cum(E.skillExp.map(x => x[0]));
+  html += `<h3 class="eg-h" id="egExp">${esc(t('eagleExp'))}</h3><p class="dt-sub">${esc(t('eagleCapNote', { n: E.lvCap }))}</p><div class="eg-exp">
+    <div class="tbl-scroll"><table class="dt"><thead><tr><th class="l">${esc(t('eagleLv'))}</th><th>${esc(t('expTo'))}</th><th>${esc(t('expCum'))}</th></tr></thead><tbody>`
+    + E.exp.map((v, i) => `<tr class="${i + 1 === s.lv ? 'in' : ''}"><td class="l lv">Lv.${i + 1}</td><td>${v ? fmtN(v) : '<span class="zero">—</span>'}</td><td>${fmtN(ce[i])}</td></tr>`).join('')
+    + `</tbody></table></div><div class="tbl-scroll"><table class="dt"><thead><tr><th class="l">${esc(ET('skillLv'))}</th><th>${esc(t('expTo'))}</th><th>${esc(t('expCum'))}</th><th>${esc(t('eagleLv'))}</th></tr></thead><tbody>`
+    + E.skillExp.map(([v, lim], i) => `<tr class="${i + 1 === s.slv ? 'in' : ''}"><td class="l lv">Lv.${i + 1}</td><td>${v ? fmtN(v) : '<span class="zero">—</span>'}</td><td>${fmtN(cs[i])}</td><td>Lv.${lim}</td></tr>`).join('')
+    + '</tbody></table></div></div>';
+  $('egDyn').innerHTML = html;
+}
+
 // 兩大部分各有自己的分頁，切過去時回到那部分上次看的分頁
 const TABS = [...document.querySelectorAll('.tabs [role=tab]')];
 const modeOf = (tab) => TABS.find(b => b.dataset.tab === tab).dataset.mode;
@@ -2358,7 +2518,7 @@ function teamsText(url) {
   return lines.join('\n');
 }
 
-function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
+function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderEagle(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
 
 // ---------- 主題切換（深／淺） ----------
 const THEME_KEY = 'sgroster.theme';
@@ -2439,6 +2599,27 @@ $('pickSearch').oninput = renderPicker;
 $('heroSearch').oninput = $('dheroSearch').oninput = renderHeroes;
 $('tacSearch').oninput = $('dtacSearch').oninput = renderTactics;
 $('recSearch').oninput = renderRecs;
+// 戰鷹：種類、技能品質是按鈕（整頁重畫）；兩條等級滑桿拖動時只重畫下面的內容，不重畫滑桿
+$('eagleBody').onclick = (e) => {
+  const j = e.target.closest('[data-eg-jump]');
+  if (j) {
+    const el = $(j.dataset.egJump);
+    if (el.tagName === 'DETAILS') el.open = true;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $('egBar').offsetHeight - 10, behavior: 'smooth' });
+    return;
+  }
+  const b = e.target.closest('[data-eg-kind],[data-eg-q]');
+  if (!b) return;
+  if (b.dataset.egKind) state.eagle.kind = +b.dataset.egKind; else state.eagle.q = +b.dataset.egQ;
+  renderEagle();
+};
+$('eagleBody').oninput = (e) => {
+  const k = e.target.dataset.eg;
+  if (!k) return;
+  state.eagle[k] = +e.target.value;
+  $('egVal_' + k).textContent = 'Lv.' + state.eagle[k];
+  renderEagleDyn();
+};
 
 // 關鍵字說明：點關鍵字出現，再點任何地方（包括同一個關鍵字）消失；滑鼠移上去也會出現。
 // 放進關鍵字所在的 dialog 裡，不然會被 dialog（最上層）蓋住。
