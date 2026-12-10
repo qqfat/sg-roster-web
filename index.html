@@ -1203,6 +1203,21 @@ table.dt td.chg { color: var(--gold); font-weight: 700; }
 .eg-exp { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
 .eg-exp .tbl-scroll { max-height: 420px; }
 .eg-sys { margin-top: 22px; }
+/* 野外目標 */
+.np-kinds { flex-wrap: wrap; }
+.np-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; }
+.np-meta b { color: var(--ink); font-weight: 600; }
+.np-link { padding: 0 4px; font-size: 12.5px; border: 0; background: none; color: var(--gold); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; }
+.np-num { font-size: 11.5px; color: var(--muted); text-align: center; font-variant-numeric: tabular-nums; }
+.np-star { color: var(--gold); font-size: 11px; font-weight: 700; }
+.np-goods { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: 13px; }
+.np-gl { flex: none; min-width: 5.5em; color: var(--muted); font-weight: 600; font-size: 12.5px; }
+.np-good { padding: 2px 9px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); white-space: nowrap; }
+.np-good b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.np-good small { color: var(--muted); margin-left: 2px; }
+.np-reward .eg-tbl { max-width: 560px; }
+.np-all .np-row { cursor: pointer; }
+.np-all { max-height: 460px; }
 .eg-sys summary { cursor: pointer; font-weight: 700; color: var(--gold); }
 .eg-sys .fm-desc { margin-top: 10px; font-size: 13px; line-height: 1.8; }
 
@@ -1235,6 +1250,8 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
   .eg-bar-row { gap: 6px 12px; }
   .eg-bar-row input[type=range] { width: 110px; }
   .eg-bar-row label, .eg-qpick .flabel { white-space: nowrap; }
+  .eg-bar-row .np-kinds { flex: 1 1 100%; width: 100%; display: grid; grid-template-columns: 1fr 1fr; border-radius: 12px; }
+  .eg-bar-row .np-kinds button { min-width: 0; white-space: normal; line-height: 1.25; }
   .eg-qpick .seg button { padding: 4px 7px; }
   .eg-qpick { flex-basis: 100%; flex-wrap: nowrap; }
   .eg-qpick .flabel, .eg-qpick .seg { flex: none; }
@@ -1314,6 +1331,7 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
     <button role="tab" data-tab="dtactics" data-mode="data" aria-selected="false" data-i18n="tabCodexTactics" hidden></button>
     <button role="tab" data-tab="recs" data-mode="data" aria-selected="false" data-i18n="tabRecs" hidden></button>
     <button role="tab" data-tab="eagle" data-mode="data" aria-selected="false" data-i18n="tabEagle" hidden></button>
+    <button role="tab" data-tab="npc" data-mode="data" aria-selected="false" data-i18n="tabNpc" hidden></button>
     <button role="tab" data-tab="buildings" data-mode="data" aria-selected="false" data-i18n="tabBuildings" hidden></button>
     <button role="tab" data-tab="exp" data-mode="data" aria-selected="false" data-i18n="tabHeroExp" hidden></button>
   </nav>
@@ -1350,6 +1368,9 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
   </section>
   <section id="tab-eagle" hidden>
     <div class="panel" id="eagleBody"></div>
+  </section>
+  <section id="tab-npc" hidden>
+    <div class="panel" id="npcBody"></div>
   </section>
   <section id="tab-heroes">
     <div class="filters" id="heroPanel">
@@ -1457,7 +1478,7 @@ const I18N = {
     opens: '開放', viewCost: '升級消耗', viewFx: '建築效果', canBuild: '可建造', fxNote: '效果是升到那一級後的數值，金色是這一級有變的。',
     expTo: '升到這一級', expCum: '從 1 級累計', troopCap: '帶兵上限', palaceNeed: '所需{b}等級', expNeed: '需要經驗',
     expNote: '經驗取自設定表；武將等級上限由{b}等級決定。',
-    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，戰鷹，建築升級的資源和時間，武將升級經驗。',
+    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，戰鷹，野外目標的守軍和獎勵，建築升級的資源和時間，武將升級經驗。',
     codePh: '貼上分享字串：武將戰法（SG…）或配隊（SGT1…）', load: '載入', setMine: '設為我的',
     setMineTip: '之後看別人的配隊時，會標出你沒有的武將、戰法', copyRoster: '複製這份的連結',
     tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊', modeShare: '分享與配隊', modeData: '遊戲資料', tabCodexHeroes: '武將圖鑑', tabCodexTactics: '戰法圖鑑',
@@ -1466,6 +1487,16 @@ const I18N = {
     tabRecs: '推薦陣容', recNone: '找不到符合的推薦陣容', searchRec: '搜尋陣容名稱、武將、戰法', countRecs: '{n} 組',
     recWith: '武將', recOwnedAll: '武將都擁有', recOfHero: '推薦陣容（{n} 組）',
     // 戰鷹：欄位名多半用遊戲文字（catalog 的 eagle.txt），這裡是網頁自己的說明
+    // 野外目標：兵力、武將等級、戰法等級、屯田、必得照遊戲文字表的用語
+    tabNpc: '野外目標', npcNote: '資源地、山賊、山賊營寨、羌族部落的守軍和獎勵。點武將、戰法看詳細資料。',
+    npcDefenders: '守軍', npcRewards: '獎勵', npcAllLv: '各等級一覽',
+    npcAllNote: '點一列切到那一級。兵力是一隊三位武將的合計；資源地的資源欄是每小時屯田產量。',
+    npcPool_grid: '攻打時遇到這 {n} 隊中的一隊（四種兵種各兩隊）。', npcPool_wild: '四種兵種的山賊各一隊。',
+    npcPool_mass: '要集結攻打，遇到這 {n} 隊中的一隊。', npcPool_qiang: '要派 {need} 支部隊，從這 {n} 隊中隨機 {need} 隊依序交戰。',
+    npcTroops: '兵力', npcHeroLv: '武將等級', npcTacLv: '戰法等級', npcQuality: '品質',
+    npcFixed: '必得', npcRandom: '隨機 {n} 個', npcFirst: '首次擊敗', npcWin: '擊敗獎勵',
+    npcCollect: '屯田（每小時）', npcConquer: '攻克獎勵', npcGridNote: '品質 {q}。佔領要 {a}（深夜 {b}）。',
+    npcQiangNote: '羌族部落出現 {h} 後會離開。', npcSeasonNote: '掉落照第 2 賽季的設定。', hoursN: '{n} 小時', minsN: '{n} 分鐘',
     tabEagle: '戰鷹', eagleLv: '戰鷹等級', eagleSkillQ: '技能品質', eagleAttrLv: '屬性等級 {n}', eagleExp: '升級經驗',
     eagleSkillNote: '訓鷹完成時從這兩個技能隨機得到一個；技能每 10 級強化一次。',
     eagleBaseNote: '部隊中所有武將都受影響。技能和三條隨機屬性都是 SSR 時為 UR，否則跟技能品質相同。',
@@ -1526,13 +1557,22 @@ const I18N = {
     opens: '开放', viewCost: '升级消耗', viewFx: '建筑效果', canBuild: '可建造', fxNote: '效果是升到那一级后的数值，金色是这一级有变化的。',
     expTo: '升到这一级', expCum: '从 1 级累计', troopCap: '带兵上限', palaceNeed: '所需{b}等级', expNeed: '需要经验',
     expNote: '经验取自配置表；武将等级上限由{b}等级决定。',
-    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，战鹰，建筑升级的资源和时间，武将升级经验。',
+    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，战鹰，野外目标的守军和奖励，建筑升级的资源和时间，武将升级经验。',
     codePh: '粘贴分享字符串：武将战法（SG…）或配队（SGT1…）', load: '载入', setMine: '设为我的',
     setMineTip: '之后查看别人的配队时，会标出你没有的武将、战法', copyRoster: '复制这份的链接',
     tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队', modeShare: '分享与配队', modeData: '游戏资料', tabCodexHeroes: '武将图鉴', tabCodexTactics: '战法图鉴',
     fFaction: '阵营', fQuality: '品质', fType: '类型', fShow: '显示', countHeroes: '{n} 名武将', countTactics: '{n} 个战法',
     tabRecs: '推荐阵容', recNone: '找不到符合的推荐阵容', searchRec: '搜索阵容名称、武将、战法', countRecs: '{n} 组',
     recWith: '武将', recOwnedAll: '武将都拥有', recOfHero: '推荐阵容（{n} 组）',
+    tabNpc: '野外目标', npcNote: '资源地、山贼、山贼营寨、羌族部落的守军和奖励。点武将、战法看详细资料。',
+    npcDefenders: '守军', npcRewards: '奖励', npcAllLv: '各等级一览',
+    npcAllNote: '点一行切到那一级。兵力是一队三位武将的合计；资源地的资源栏是每小时屯田产量。',
+    npcPool_grid: '攻打时遇到这 {n} 队中的一队（四种兵种各两队）。', npcPool_wild: '四种兵种的山贼各一队。',
+    npcPool_mass: '要集结攻打，遇到这 {n} 队中的一队。', npcPool_qiang: '要派 {need} 支部队，从这 {n} 队中随机 {need} 队依次交战。',
+    npcTroops: '兵力', npcHeroLv: '武将等级', npcTacLv: '战法等级', npcQuality: '品质',
+    npcFixed: '必得', npcRandom: '随机 {n} 个', npcFirst: '首次击败', npcWin: '击败奖励',
+    npcCollect: '屯田（每小时）', npcConquer: '攻克奖励', npcGridNote: '品质 {q}。占领需要 {a}（深夜 {b}）。',
+    npcQiangNote: '羌族部落出现 {h} 后会离开。', npcSeasonNote: '掉落按第 2 赛季的配置。', hoursN: '{n} 小时', minsN: '{n} 分钟',
     tabEagle: '战鹰', eagleLv: '战鹰等级', eagleSkillQ: '技能品质', eagleAttrLv: '属性等级 {n}', eagleExp: '升级经验',
     eagleSkillNote: '训鹰完成时从这两个技能随机获得一个；技能每 10 级强化一次。',
     eagleBaseNote: '部队中所有武将都受影响。技能和三条随机属性都是 SSR 时为 UR，否则与技能品质相同。',
@@ -1593,13 +1633,22 @@ const I18N = {
     opens: 'Unlocks', viewCost: 'Upgrade cost', viewFx: 'Effects', canBuild: 'Can build', fxNote: 'Effects are the values after reaching that level; gold marks the ones that change at that level.',
     expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop Capacity', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
     expNote: 'EXP comes from the game data; the general level cap depends on the {b} level.',
-    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, War Eagles, building upgrade costs and general EXP.',
+    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, War Eagles, world target garrisons and rewards, building upgrade costs and general EXP.',
     codePh: 'Paste a share code: roster (SG…) or teams (SGT1…)', load: 'Load', setMine: 'Set as mine',
     setMineTip: 'When viewing other people\'s teams, generals and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
     tabHeroes: 'Generals', tabTactics: 'Tactics', tabTeams: 'Teams', modeShare: 'Roster & Teams', modeData: 'Game Data', tabCodexHeroes: 'General Codex', tabCodexTactics: 'Tactic Encyclopedia',
     fFaction: 'Faction', fQuality: 'Quality', fType: 'Type', fShow: 'Show', countHeroes: '{n} generals', countTactics: '{n} tactics',
     tabRecs: 'Recommended Lineup', recNone: 'No matching recommended Lineup found', searchRec: 'Search lineup, general or tactic', countRecs: '{n} lineups',
     recWith: 'General', recOwnedAll: 'All generals owned', recOfHero: 'Recommended Lineups ({n})',
+    tabNpc: 'World Targets', npcNote: 'Garrisons and rewards of resource tiles, bandits, bandit camps and Qiang tribes. Tap a general or tactic for details.',
+    npcDefenders: 'Garrison', npcRewards: 'Rewards', npcAllLv: 'All levels',
+    npcAllNote: 'Tap a row to switch to that level. Troops are the total of the three generals in one team; the resource columns are Tuntian output per hour.',
+    npcPool_grid: 'You face one of these {n} teams (two per troop type).', npcPool_wild: 'One bandit team per troop type.',
+    npcPool_mass: 'Attacked by rally; you face one of these {n} teams.', npcPool_qiang: 'Send {need} troops; {need} of these {n} teams are picked at random and fight in order.',
+    npcTroops: 'Troops', npcHeroLv: 'General Level', npcTacLv: 'Tactic Level', npcQuality: 'Quality',
+    npcFixed: 'Guaranteed', npcRandom: '{n} random', npcFirst: 'First defeat', npcWin: 'Victory rewards',
+    npcCollect: 'Tuntian (per hour)', npcConquer: 'Capture rewards', npcGridNote: 'Quality {q}. Occupying takes {a} ({b} late at night).',
+    npcQiangNote: 'A Qiang Tribe leaves {h} after it appears.', npcSeasonNote: 'Drops follow the Season 2 settings.', hoursN: '{n} h', minsN: '{n} min',
     tabEagle: 'War Eagles', eagleLv: 'War Eagle Lv.', eagleSkillQ: 'Skill quality', eagleAttrLv: 'Attribute Lv.{n}', eagleExp: 'Level-up EXP',
     eagleSkillNote: 'A trained eagle gets one of these two skills at random. The skill is enhanced every 10 levels.',
     eagleBaseNote: 'Applies to every general in the troop. UR when the skill and all three random attributes are SSR; otherwise the same quality as the skill.',
@@ -1660,13 +1709,22 @@ const I18N = {
     opens: 'Mở khóa', viewCost: 'Chi phí nâng cấp', viewFx: 'Hiệu quả', canBuild: 'Có thể xây', fxNote: 'Hiệu quả là giá trị sau khi lên cấp đó; màu vàng là giá trị thay đổi ở cấp đó.',
     expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Lãnh quân', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
     expNote: 'Kinh nghiệm lấy từ dữ liệu game; giới hạn cấp tướng phụ thuộc cấp {b}.',
-    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, Chiến Ưng, chi phí nâng cấp công trình, kinh nghiệm tướng.',
+    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, Chiến Ưng, thủ quân và thưởng mục tiêu dã ngoại, chi phí nâng cấp công trình, kinh nghiệm tướng.',
     codePh: 'Dán mã chia sẻ: tướng & chiến pháp (SG…) hoặc đội hình (SGT1…)', load: 'Tải', setMine: 'Đặt là của tôi',
     setMineTip: 'Khi xem đội hình của người khác, tướng và chiến pháp bạn chưa có sẽ được đánh dấu', copyRoster: 'Sao chép liên kết',
     tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình', modeShare: 'Chia sẻ & Đội hình', modeData: 'Dữ liệu game', tabCodexHeroes: 'Đồ giám Tướng', tabCodexTactics: 'Đồ giám Chiến pháp',
     fFaction: 'Phe', fQuality: 'Phẩm chất', fType: 'Loại', fShow: 'Hiển thị', countHeroes: '{n} tướng', countTactics: '{n} chiến pháp',
     tabRecs: 'Đội hình gợi ý', recNone: 'Không tìm thấy đội hình gợi ý phù hợp', searchRec: 'Tìm đội hình, tướng hoặc chiến pháp', countRecs: '{n} đội hình',
     recWith: 'Tướng', recOwnedAll: 'Có đủ tướng', recOfHero: 'Đội hình gợi ý ({n})',
+    tabNpc: 'Mục tiêu dã ngoại', npcNote: 'Thủ quân và phần thưởng của hồ tài nguyên, sơn tặc, doanh trại sơn tặc, bộ lạc Khương Tộc. Nhấn tướng hoặc chiến pháp để xem chi tiết.',
+    npcDefenders: 'Thủ quân', npcRewards: 'Thưởng', npcAllLv: 'Tất cả cấp',
+    npcAllNote: 'Nhấn một hàng để chuyển sang cấp đó. Quân lực là tổng của 3 tướng trong một đội; cột tài nguyên là sản lượng Đồn điền mỗi giờ.',
+    npcPool_grid: 'Khi tấn công sẽ gặp 1 trong {n} đội này (mỗi binh chủng 2 đội).', npcPool_wild: 'Mỗi binh chủng một đội sơn tặc.',
+    npcPool_mass: 'Phải tập kết tấn công, gặp 1 trong {n} đội này.', npcPool_qiang: 'Phải phái {need} đội quân; ngẫu nhiên {need} trong {n} đội này lần lượt giao chiến.',
+    npcTroops: 'Quân lực', npcHeroLv: 'Cấp Tướng', npcTacLv: 'Cấp chiến pháp', npcQuality: 'Phẩm chất',
+    npcFixed: 'Chắc chắn nhận', npcRandom: 'Ngẫu nhiên {n}', npcFirst: 'Lần đầu đánh bại', npcWin: 'Thưởng chiến thắng',
+    npcCollect: 'Đồn điền (mỗi giờ)', npcConquer: 'Thưởng công chiếm', npcGridNote: 'Phẩm chất {q}. Chiếm đóng mất {a} (đêm khuya {b}).',
+    npcQiangNote: 'Bộ lạc Khương Tộc rời đi sau {h} kể từ khi xuất hiện.', npcSeasonNote: 'Vật phẩm rơi theo cấu hình mùa 2.', hoursN: '{n} giờ', minsN: '{n} phút',
     tabEagle: 'Chiến Ưng', eagleLv: 'Cấp Chiến Ưng', eagleSkillQ: 'Phẩm chất kỹ năng', eagleAttrLv: 'Cấp thuộc tính {n}', eagleExp: 'Kinh nghiệm thăng cấp',
     eagleSkillNote: 'Sau khi Huấn Ưng, nhận ngẫu nhiên 1 trong 2 kỹ năng này; kỹ năng được cường hóa mỗi 10 cấp.',
     eagleBaseNote: 'Áp dụng cho mọi tướng trong đội. Là UR khi kỹ năng và cả 3 thuộc tính ngẫu nhiên đều SSR; nếu không thì cùng phẩm chất với kỹ năng.',
@@ -1726,6 +1784,7 @@ const state = {
   tacFilter: { type: 'all', q: 0, owned: true },
   dheroFilter: { f: 'all', q: 0, st: 0 }, dtacFilter: { type: 'all', q: 0 }, recFilter: { st: 0, hero: 0, own: false },
   eagle: { kind: 0, lv: 40, q: 4, slv: 20 },
+  npc: { k: 'grid', lv: {} },
   bld: { id: (C.buildings && C.buildings[0] && C.buildings[0].id) || 0, from: null, to: null },
   exp: { from: 1, to: null },
 };
@@ -2245,6 +2304,89 @@ function renderEagleDyn() {
   $('egDyn').innerHTML = html;
 }
 
+// ---------- 野外目標（資源地守軍、山賊、山賊營寨、羌族部落） ----------
+// 資料和規則見 build_web.npc_data。選種類和等級，看那一級的守軍（隨機遇到其中一隊）、獎勵，最下面是各等級一覽。
+const NK = () => C.npc.kinds.find(k => k.k === state.npc.k) || C.npc.kinds[0];
+const npcLv = (k) => { const lv = state.npc.lv[k.k]; return k.lv.find(x => x.lv === lv) || k.lv[k.lv.length - 1]; };
+const goodsName = (id) => txt(C.npc.goods[id]) || ('#' + id);
+const goodsList = (lst) => lst.map(([id, n]) => `<span class="np-good">${esc(goodsName(id))} <b>×${fmtN(n)}</b></span>`).join('');
+const fmtDur = (sec) => sec >= 3600 ? t('hoursN', { n: +(sec / 3600).toFixed(1) }) : t('minsN', { n: Math.round(sec / 60) });
+function npcTeamCard(tid) {
+  const tm = C.npc.teams[tid], f = FM[tm.fm];
+  const total = tm.num.reduce((a, b) => a + b, 0);
+  const eg = tm.eg && C.eagle && C.eagle.kinds.find(k => k.id === tm.eg[0]);
+  const egSk = tm.eg && C.skills[tm.eg[2]];
+  return `<div class="team rec np-team">
+    <div class="rec-head"><h3>${esc(txt(tm.n))}</h3><span class="rec-meta">${[...new Set(tm.st)].map(st => stIcon(st) + esc(stName(st))).join(' ')}${f ? ' · ' + esc(nm(f)) : ''}</span></div>
+    <div class="np-meta"><span>${esc(t('npcTroops'))} <b>${fmtN(total)}</b></span><span>${esc(t('npcHeroLv'))} <b>${tm.lv}</b></span><span>${esc(t('npcTacLv'))} <b>${tm.sk}</b></span>
+      ${eg ? `<span>${esc(t('tabEagle'))} <b>${esc(txt(eg.n))} Lv.${tm.eg[1]}</b>${egSk ? ` · <button type="button" class="np-link" data-info="sk:${tm.eg[2]}">${esc(txt(egSk.n))} Lv.${tm.eg[3]}</button>` : ''}</span>` : ''}</div>
+    <div class="slots">${tm.h.map((hid, si) => {
+      const h = H[hid], isFront = f && f.pattern[si] === 1;
+      const row = f ? `<div class="pos ${isFront ? 'front' : 'back'}">${t(isFront ? 'front' : 'back')}${f.beat ? ` · ${f.beat[si]}%` : ''}</div>` : '';
+      const head = h ? heroTile(h, null, '', `data-info="hero:${hid}"`, { noInfo: true }) : '';
+      const ts = (tm.t[si] || []).map(([id, star]) => {
+        const x = T[id], sk = C.skills[id];
+        const name = x ? nm(x) : sk ? txt(sk.n) : '#' + id;
+        return `<div class="tac-row"><button class="tac-btn ${x ? 'q' + x.q : ''}" data-info="tac:${id}">${esc(name)}${star ? ` <span class="np-star">★${star}</span>` : ''}</button></div>`;
+      }).join('');
+      return `<div class="slot">${row}${head}<div class="np-num">${stIcon(tm.st[si])} ${fmtN(tm.num[si] || 0)}</div>${ts}</div>`;
+    }).join('')}</div></div>`;
+}
+function npcDropHtml(did) {
+  const d = did && C.npc.drops[did];
+  if (!d) return '';
+  let h = d.f.length ? `<div class="np-goods"><span class="np-gl">${esc(t('npcFixed'))}</span>${goodsList(d.f)}</div>` : '';
+  for (const r of d.r) h += `<div class="np-goods"><span class="np-gl">${esc(t('npcRandom', { n: r.n }))}</span>${r.g.map(([id, n, p]) =>
+    `<span class="np-good">${esc(goodsName(id))} <b>×${fmtN(n)}</b> <small>${p >= 1 ? '' : pct(p * 10000)}</small></span>`).join('')}</div>`;
+  return h;
+}
+function renderNpc() {
+  if (!C.npc) return;
+  const k = NK(), L = npcLv(k);
+  state.npc.lv[k.k] = L.lv;
+  $('npcBody').innerHTML = `<div class="data-head"><h2>${esc(t('tabNpc'))}</h2><div class="dt-sub">${esc(t('npcNote'))}</div></div>
+    <div class="eg-bar" id="npBar">
+      <div class="eg-bar-row">
+        <span class="seg np-kinds" role="group">${C.npc.kinds.map(x => `<button type="button" data-np-kind="${x.k}" aria-pressed="${x.k === k.k}">${esc(txt(x.n))}</button>`).join('')}</span>
+        <label>${esc(t('level'))} <input type="range" min="${k.lv[0].lv}" max="${k.lv[k.lv.length - 1].lv}" value="${L.lv}" data-np="lv"> <b id="npVal">Lv.${L.lv}</b></label>
+      </div>
+      <nav class="eg-jump">${[['npDef', t('npcDefenders')], ['npReward', t('npcRewards')], ['npAll', t('npcAllLv')]]
+        .map(([id, label]) => `<button type="button" data-np-jump="${id}">${esc(label)}</button>`).join('')}</nav>
+    </div>
+    <div id="npDyn"></div>`;
+  renderNpcDyn();
+}
+function renderNpcDyn() {
+  const k = NK(), L = npcLv(k);
+  // 守軍：隨機遇到其中一隊（羌族部落是兩隊依序交戰）
+  let html = `<h3 class="eg-h" id="npDef">${esc(t('npcDefenders'))} <small>Lv.${L.lv}</small></h3><p class="dt-sub">${esc(t('npcPool_' + k.k, { n: L.t.length, need: k.need || 2 }))}</p>
+    <div class="teams np-teams">${L.t.map(npcTeamCard).join('')}</div>`;
+  // 獎勵
+  html += `<h3 class="eg-h" id="npReward">${esc(t('npcRewards'))} <small>Lv.${L.lv}</small></h3><div class="np-reward">`;
+  if (k.k === 'grid') {
+    html += `<div class="tbl-scroll eg-tbl"><table class="dt"><thead><tr><th class="l"></th><th>${esc(t('npcCollect'))}</th><th>${esc(t('npcConquer'))}</th></tr></thead><tbody>`
+      + k.res.map(r => { const v = L.res[r.rt]; return v ? `<tr><td class="l">${esc(txt(r.n))}</td><td>${esc(goodsName(r.id))} ${fmtN(v[0])}</td><td>${v[1].map(([id, n]) => esc(goodsName(id)) + ' ' + fmtN(n)).join('、')}</td></tr>` : ''; }).join('')
+      + `</tbody></table></div><p class="dt-sub">${esc(t('npcGridNote', { q: txt(L.q), a: fmtDur(L.occ[0]), b: fmtDur(L.occ[1]) }))}</p>`;
+  } else {
+    if (L.first && L.first.length) html += `<div class="np-goods"><span class="np-gl">${esc(t('npcFirst'))}</span>${goodsList(L.first)}</div>`;
+    if (L.items) html += `<div class="np-goods"><span class="np-gl">${esc(t('npcWin'))}</span>${goodsList(L.items)}</div>`;
+    html += npcDropHtml(L.drop);
+    if (k.k === 'qiang') html += `<p class="dt-sub">${esc(t('npcQiangNote', { h: fmtDur(k.live) }))}</p>`;
+    if (k.k === 'wild' || k.k === 'mass') html += `<p class="dt-sub">${esc(t('npcSeasonNote'))}</p>`;
+  }
+  html += '</div>';
+  // 各等級一覽：點一列切到那一級
+  const tm0 = (x) => C.npc.teams[x.t[0]];
+  const tot = (x) => Math.max(...x.t.map(id => C.npc.teams[id].num.reduce((a, b) => a + b, 0)));
+  html += `<h3 class="eg-h" id="npAll">${esc(t('npcAllLv'))}</h3><p class="dt-sub">${esc(t('npcAllNote'))}</p>
+    <div class="tbl-scroll np-all"><table class="dt"><thead><tr><th class="l">${esc(t('level'))}</th>${k.k === 'grid' ? `<th>${esc(t('npcQuality'))}</th>` : ''}
+    <th>${esc(t('npcTroops'))}</th><th>${esc(t('npcHeroLv'))}</th><th>${esc(t('npcTacLv'))}</th>${k.k === 'grid' ? k.res.map(r => `<th>${esc(txt(r.n))}</th>`).join('') : ''}</tr></thead><tbody>`
+    + k.lv.map(x => `<tr class="${x.lv === L.lv ? 'in' : ''} np-row" data-np-lv="${x.lv}"><td class="l lv">Lv.${x.lv}</td>${k.k === 'grid' ? `<td>${esc(txt(x.q))}</td>` : ''}
+      <td>${fmtN(tot(x))}</td><td>${tm0(x).lv}</td><td>${tm0(x).sk}</td>${k.k === 'grid' ? k.res.map(r => `<td>${x.res[r.rt] ? fmtN(x.res[r.rt][0]) : ''}</td>`).join('') : ''}</tr>`).join('')
+    + '</tbody></table></div>';
+  $('npDyn').innerHTML = html;
+}
+
 // 兩大部分各有自己的分頁，切過去時回到那部分上次看的分頁
 const TABS = [...document.querySelectorAll('.tabs [role=tab]')];
 const modeOf = (tab) => TABS.find(b => b.dataset.tab === tab).dataset.mode;
@@ -2321,15 +2463,15 @@ function castRate(sid, lv, star) {
   const p = C.params[sk.r], v = p.v[lv - 1] * (p.s[star] ?? 1);
   return v > 0 ? pct(v) : '';
 }
-function skillBlock(sid, title, lv, star) {
+function skillBlock(sid, title, lv, star, noStar) {
   const sk = C.skills[sid];
   if (!sk) return '';
   return `<div class="skill"><h3>${esc((sk.n && (sk.n[lang] || sk.n['zh-Hans'])) || '')}</h3>
     <div class="dt-sub">${esc(title)} · ${esc(typeName(sk.t))}<span id="dtRate"></span></div>
     <div class="desc" id="dtDesc"></div>
     <div class="ctrl"><label>${esc(t('level'))} <input type="range" min="1" max="20" value="${lv}" data-ctl="lv"> <b id="dtLv"></b></label>
-      <span class="stars-pick">${esc(t('starsLbl'))} ${[0, 1, 2, 3, 4, 5].map(n =>
-        `<button data-ctl="star" data-v="${n}">${n}</button>`).join('')}</span></div></div>`;
+      ${noStar ? '' : `<span class="stars-pick">${esc(t('starsLbl'))} ${[0, 1, 2, 3, 4, 5].map(n =>
+        `<button data-ctl="star" data-v="${n}">${n}</button>`).join('')}</span>`}</div></div>`;
 }
 function heroAttrs(h, lv) {
   // 遊戲公式 CommonFormula.cal_hero_attr_value：ceil(初始值 + 每級成長 × (等級 − 1))；配點每個玩家不同，不算
@@ -2379,6 +2521,11 @@ function renderDetail() {
       ${recN ? `<div class="dt-recs"><button type="button" data-rec-hero="${h.id}">${esc(t('recOfHero', { n: recN }))} →</button></div>` : ''}
       <p class="dt-sub" style="margin:10px 0 0">${esc(t('previewNote'))}</p>`;
   } else {
+    if (d.kind === 'sk') {
+      $('detailBody').innerHTML = skillBlock(d.id, t('tabEagle'), d.lv, 0, true);
+      updateDetail();
+      return;
+    }
     const x = T[d.id], own = ownedOf('tac', d.id);
     html = `<div class="dt-head">${x.img ? `<img class="q${x.q}" src="img/${x.img}" alt="">` : ''}<div>
         <h2>${esc(nm(x))}</h2>
@@ -2518,7 +2665,7 @@ function teamsText(url) {
   return lines.join('\n');
 }
 
-function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderEagle(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
+function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderEagle(); renderNpc(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
 
 // ---------- 主題切換（深／淺） ----------
 const THEME_KEY = 'sgroster.theme';
@@ -2612,6 +2759,22 @@ $('eagleBody').onclick = (e) => {
   if (!b) return;
   if (b.dataset.egKind) state.eagle.kind = +b.dataset.egKind; else state.eagle.q = +b.dataset.egQ;
   renderEagle();
+};
+// 野外目標：種類按鈕整頁重畫；等級滑桿只重畫下面；點一覽表的一列切到那一級並捲回守軍
+const jumpTo = (el, bar) => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $(bar).offsetHeight - 10, behavior: 'smooth' });
+$('npcBody').onclick = (e) => {
+  const j = e.target.closest('[data-np-jump]');
+  if (j) { jumpTo($(j.dataset.npJump), 'npBar'); return; }
+  const b = e.target.closest('[data-np-kind]');
+  if (b) { state.npc.k = b.dataset.npKind; renderNpc(); return; }
+  const r = e.target.closest('[data-np-lv]');
+  if (r) { state.npc.lv[state.npc.k] = +r.dataset.npLv; renderNpc(); jumpTo($('npDef'), 'npBar'); }
+};
+$('npcBody').oninput = (e) => {
+  if (e.target.dataset.np !== 'lv') return;
+  state.npc.lv[state.npc.k] = +e.target.value;
+  $('npVal').textContent = 'Lv.' + e.target.value;
+  renderNpcDyn();
 };
 $('eagleBody').oninput = (e) => {
   const k = e.target.dataset.eg;
