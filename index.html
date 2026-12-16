@@ -240,7 +240,7 @@ textarea {
   padding: 10px 12px;
   transition: border-color .15s, box-shadow .15s, background .15s;
 }
-textarea:focus, select:focus, input[type=text]:focus, input[type=search]:focus {
+textarea:focus, select:focus, input[type=text]:focus, input[type=search]:focus, input[type=number]:focus {
   outline: none;
   border-color: var(--gold);
   box-shadow: 0 0 0 3px var(--gold-ring);
@@ -282,7 +282,7 @@ button.primary:hover:not(:disabled) {
 button:disabled { opacity: .45; cursor: not-allowed; }
 .chip[aria-pressed="true"] { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
 
-select, input[type=text], input[type=search] {
+select, input[type=text], input[type=search], input[type=number] {
   font: inherit;
   font-size: 14px;
   background: var(--panel-2);
@@ -1218,6 +1218,76 @@ table.dt td.chg { color: var(--gold); font-weight: 700; }
 .np-reward .eg-tbl { max-width: 560px; }
 .np-all .np-row { cursor: pointer; }
 .np-all { max-height: 460px; }
+/* 抽卡機率 */
+.gc-card .calc input[type=number] { width: 5.5em; padding: 5px 8px; color: var(--ink); background: var(--panel); font-weight: 600; font-variant-numeric: tabular-nums; }
+.gc-card .calc label { max-width: 100%; white-space: nowrap; }
+.gc-card .calc select { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.gc-card .calc input.wide { width: 7.5em; }
+.gc-got { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--muted); }
+.gc-got label { gap: 5px; color: var(--ink); }
+.gc-got input { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
+.gc-sum { font-size: 13px; color: var(--muted); }
+.gc-sum b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.kpi small { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.gc-tbl { max-width: 520px; max-height: 460px; }
+.gc-rate { margin-top: 12px; }
+/* 模擬抽卡：卡片沿用 .tile（q4 SSR 橘框、q3 SR 紫框），結義之銘用藍框 */
+.gc-sim { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+.gc-sim .calc button { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 16px; line-height: 1.3; }
+.gc-sim .calc button small { font-size: 11px; font-weight: 500; opacity: .85; font-variant-numeric: tabular-nums; }
+.gc-sim .gc-sum b { color: var(--gold); }
+.gc-draw { display: grid; grid-template-columns: repeat(5, minmax(0, 128px)); gap: 10px; margin-top: 14px; perspective: 900px; }
+.gc-draw .tile { cursor: default; }
+.gc-draw .tile[data-k] { cursor: pointer; }
+.gc-draw .tile .portrait > img:first-child { object-position: top; }
+.gc-draw .tile.q4 { border-color: var(--orange); box-shadow: 0 6px 20px var(--orange-glow); }
+.gc-draw .tile.gc-r { border-color: rgba(76, 136, 186, .6); }
+.gc-rimg {
+  aspect-ratio: 150 / 179;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 700;
+  color: #e3f0fb;
+  background: radial-gradient(circle at 50% 38%, #4f86b3, #213b52 72%);
+  font-variant-numeric: tabular-nums;
+}
+.gc-tag {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  z-index: 2;
+  background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+  color: var(--gold-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.55;
+  border-radius: 5px;
+  padding: 0 6px;
+}
+.gc-cnt { font-size: 11.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.gc-cnt b { color: var(--gold); }
+.gc-anim .tile { animation: gcIn .45s cubic-bezier(.2, .8, .3, 1.15) both; animation-delay: var(--d); }
+.gc-anim .tile.q4 { animation: gcIn .45s cubic-bezier(.2, .8, .3, 1.15) both, gcGlow 1.4s ease-out both; animation-delay: var(--d), calc(var(--d) + .4s); }
+@keyframes gcIn { from { opacity: 0; transform: translateY(12px) scale(.9) rotateY(75deg); } }
+@keyframes gcGlow {
+  0% { box-shadow: 0 6px 20px var(--orange-glow); }
+  35% { box-shadow: 0 0 0 3px var(--orange), 0 0 34px 10px var(--orange-glow); }
+  100% { box-shadow: 0 6px 20px var(--orange-glow); }
+}
+@media (prefers-reduced-motion: reduce) { .gc-anim .tile, .gc-anim .tile.q4 { animation: none; } }
+.gc-haul { margin-top: 16px; }
+.gc-haul h3 { margin: 0 0 8px; font-size: 14px; color: var(--gold); }
+.gc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.gc-chip { font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(230, 141, 53, .55); background: var(--panel); font-variant-numeric: tabular-nums; }
+.gc-chip.wish { border-color: var(--gold); background: var(--gold-soft); }
+.gc-log { list-style: none; margin: 10px 0 0; padding: 0; max-width: 520px; max-height: 240px; overflow: auto; font-size: 13px; border: 1px solid var(--line); border-radius: 9px; }
+.gc-log li { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 5px 10px; border-bottom: 1px solid var(--line); }
+.gc-log li:last-child { border-bottom: 0; }
+.gc-log .n { color: var(--muted); min-width: 5.5em; font-variant-numeric: tabular-nums; }
+.gc-log em { font-style: normal; font-size: 11px; color: var(--gold); border: 1px solid var(--gold-ring); border-radius: 4px; padding: 0 5px; }
+.gc-log small { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
 .eg-sys summary { cursor: pointer; font-weight: 700; color: var(--gold); }
 .eg-sys .fm-desc { margin-top: 10px; font-size: 13px; line-height: 1.8; }
 
@@ -1270,6 +1340,7 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
   .dt-head { gap: 12px; }
   .dt-head > img { width: 82px; }
   .kpi { flex: 1 1 110px; }
+  .gc-draw { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 }
 </style>
 </head>
@@ -1332,6 +1403,7 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
     <button role="tab" data-tab="recs" data-mode="data" aria-selected="false" data-i18n="tabRecs" hidden></button>
     <button role="tab" data-tab="eagle" data-mode="data" aria-selected="false" data-i18n="tabEagle" hidden></button>
     <button role="tab" data-tab="npc" data-mode="data" aria-selected="false" data-i18n="tabNpc" hidden></button>
+    <button role="tab" data-tab="gacha" data-mode="data" aria-selected="false" data-i18n="tabGacha" hidden></button>
     <button role="tab" data-tab="buildings" data-mode="data" aria-selected="false" data-i18n="tabBuildings" hidden></button>
     <button role="tab" data-tab="exp" data-mode="data" aria-selected="false" data-i18n="tabHeroExp" hidden></button>
   </nav>
@@ -1371,6 +1443,9 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
   </section>
   <section id="tab-npc" hidden>
     <div class="panel" id="npcBody"></div>
+  </section>
+  <section id="tab-gacha" hidden>
+    <div class="panel" id="gachaBody"></div>
   </section>
   <section id="tab-heroes">
     <div class="filters" id="heroPanel">
@@ -1478,7 +1553,7 @@ const I18N = {
     opens: '開放', viewCost: '升級消耗', viewFx: '建築效果', canBuild: '可建造', fxNote: '效果是升到那一級後的數值，金色是這一級有變的。',
     expTo: '升到這一級', expCum: '從 1 級累計', troopCap: '帶兵上限', palaceNeed: '所需{b}等級', expNeed: '需要經驗',
     expNote: '經驗取自設定表；武將等級上限由{b}等級決定。',
-    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，戰鷹，野外目標的守軍和獎勵，建築升級的資源和時間，武將升級經驗。',
+    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，戰鷹，野外目標的守軍和獎勵，抽卡機率，建築升級的資源和時間，武將升級經驗。',
     codePh: '貼上分享字串：武將戰法（SG…）或配隊（SGT1…）', load: '載入', setMine: '設為我的',
     setMineTip: '之後看別人的配隊時，會標出你沒有的武將、戰法', copyRoster: '複製這份的連結',
     tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊', modeShare: '分享與配隊', modeData: '遊戲資料', tabCodexHeroes: '武將圖鑑', tabCodexTactics: '戰法圖鑑',
@@ -1497,6 +1572,24 @@ const I18N = {
     npcFixed: '必得', npcRandom: '隨機 {n} 個', npcFirst: '首次擊敗', npcWin: '擊敗獎勵',
     npcCollect: '屯田（每小時）', npcConquer: '攻克獎勵', npcGridNote: '品質 {q}。佔領要 {a}（深夜 {b}）。',
     npcQiangNote: '羌族部落出現 {h} 後會離開。', npcSeasonNote: '掉落照第 2 賽季的設定。', hoursN: '{n} 小時', minsN: '{n} 分鐘',
+    // 抽卡機率：當期、保底、招募照遊戲卡池說明的用語；求賢令、龍紋璧、信物取自遊戲文字表（catalog 的 gacha）
+    tabGacha: '抽卡機率', gcNote: '照遊戲卡池說明的機率和保底，算抽到目標武將、戰法，或把武將升到幾星，要抽幾次。',
+    gcPool: '卡池', gcLimited: '限定卡池', gcStandard: '常駐卡池', gcTarget: '目標', gcFeatured: '當期',
+    gcNow: '目前', gcGoal: '抽到', gcNone: '未擁有', gcOwn: '擁有', gcStar: '{n} 星',
+    gcSsrLeft: 'SSR 保底剩', gcWishLeft: '當期保底剩', gcTimes: '次', gcGot: '這個卡池已抽到',
+    gcHave: '手上有', gcTotal: '共 {n} 抽',
+    gcInBudget: '{n} 抽內達成', gcMean: '平均', gcHalf: '一半機會', gcP90: '九成機會', gcMax: '最多（保底）',
+    gcDrawsN: '{n} 抽', gcCostN: '約 {n} {res}', gcDone: '已經達成目標。',
+    gcRate: '{name}每抽抽到的機率 {p}。', gcTblDraws: '抽數', gcTblProb: '達成機率',
+    gcRules: '照卡池說明算：每抽 {p} 出 SSR，連續 {f1} 抽沒出時第 {f} 抽必出（綜合機率 {ssr}）。限定卡池的當期武將和戰法 {wf} 抽內必得其中之一，拿到一項後重新計算，兩項都拿到後不再保底。「保底剩」填遊戲招募畫面上「N 次內必得」的 N。',
+    gcStarNote: '重複的武將換 1 個{token}，升 1～5 星各要 1、1、1、2、3 個，所以 1 星要 2 張、3 星要 4 張、5 星要 9 張（沒算活動、商店給的{token}）。',
+    gcCostNote: '{res}照五抽 {five}、單抽 {one} 算，{item}一個抽一次；{item}不足 5 個時，五抽缺的次數照五抽的價錢補{res}。',
+    gcSkip: '自選心願的卡池（將相星河等）和問鼎九州這類卡池沒有列出。',
+    // 模擬抽卡：招募1次、招募5次、重置照遊戲按鈕（Recruit_1027、Recruit_1028、Hero_13），結義之銘取自文字表
+    gcSim: '模擬抽卡', gcSimNote: '用上面選的卡池抽抽看，機率和保底跟上面一樣。只是好玩，跟遊戲裡實際會抽到什麼無關。',
+    gcOne: '招募1次', gcFive: '招募5次', gcReset: '重置', gcSimStart: '按「招募1次」或「招募5次」開始。',
+    gcSimDraws: '招募次數', gcSimSpent: '花費', gcSimEvery: '平均 {n} 抽一張', gcBothGot: '當期兩項都抽到了',
+    gcNew: '新', gcSimSsr: '抽到的 SSR', gcSimAt: '第 {n} 抽', gcSimGap: '隔 {n} 抽', gcPity: '保底',
     tabEagle: '戰鷹', eagleLv: '戰鷹等級', eagleSkillQ: '技能品質', eagleAttrLv: '屬性等級 {n}', eagleExp: '升級經驗',
     eagleSkillNote: '訓鷹完成時從這兩個技能隨機得到一個；技能每 10 級強化一次。',
     eagleBaseNote: '部隊中所有武將都受影響。技能和三條隨機屬性都是 SSR 時為 UR，否則跟技能品質相同。',
@@ -1557,7 +1650,7 @@ const I18N = {
     opens: '开放', viewCost: '升级消耗', viewFx: '建筑效果', canBuild: '可建造', fxNote: '效果是升到那一级后的数值，金色是这一级有变化的。',
     expTo: '升到这一级', expCum: '从 1 级累计', troopCap: '带兵上限', palaceNeed: '所需{b}等级', expNeed: '需要经验',
     expNote: '经验取自配置表；武将等级上限由{b}等级决定。',
-    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，战鹰，野外目标的守军和奖励，建筑升级的资源和时间，武将升级经验。',
+    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，战鹰，野外目标的守军和奖励，抽卡概率，建筑升级的资源和时间，武将升级经验。',
     codePh: '粘贴分享字符串：武将战法（SG…）或配队（SGT1…）', load: '载入', setMine: '设为我的',
     setMineTip: '之后查看别人的配队时，会标出你没有的武将、战法', copyRoster: '复制这份的链接',
     tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队', modeShare: '分享与配队', modeData: '游戏资料', tabCodexHeroes: '武将图鉴', tabCodexTactics: '战法图鉴',
@@ -1573,6 +1666,22 @@ const I18N = {
     npcFixed: '必得', npcRandom: '随机 {n} 个', npcFirst: '首次击败', npcWin: '击败奖励',
     npcCollect: '屯田（每小时）', npcConquer: '攻克奖励', npcGridNote: '品质 {q}。占领需要 {a}（深夜 {b}）。',
     npcQiangNote: '羌族部落出现 {h} 后会离开。', npcSeasonNote: '掉落按第 2 赛季的配置。', hoursN: '{n} 小时', minsN: '{n} 分钟',
+    tabGacha: '抽卡概率', gcNote: '按游戏卡池说明的概率和保底，计算抽到目标武将、战法，或把武将升到几星，需要抽几次。',
+    gcPool: '卡池', gcLimited: '限定卡池', gcStandard: '常驻卡池', gcTarget: '目标', gcFeatured: '当期',
+    gcNow: '目前', gcGoal: '抽到', gcNone: '未拥有', gcOwn: '拥有', gcStar: '{n} 星',
+    gcSsrLeft: 'SSR 保底剩', gcWishLeft: '当期保底剩', gcTimes: '次', gcGot: '这个卡池已抽到',
+    gcHave: '手上有', gcTotal: '共 {n} 抽',
+    gcInBudget: '{n} 抽内达成', gcMean: '平均', gcHalf: '一半机会', gcP90: '九成机会', gcMax: '最多（保底）',
+    gcDrawsN: '{n} 抽', gcCostN: '约 {n} {res}', gcDone: '已经达成目标。',
+    gcRate: '{name}每抽抽到的概率 {p}。', gcTblDraws: '抽数', gcTblProb: '达成概率',
+    gcRules: '按卡池说明计算：每抽 {p} 出 SSR，连续 {f1} 抽没出时第 {f} 抽必出（综合概率 {ssr}）。限定卡池的当期武将和战法 {wf} 抽内必得其中之一，获得一项后重新计算，两项都获得后不再保底。「保底剩」填游戏招募界面上「N 次内必得」的 N。',
+    gcStarNote: '重复的武将换 1 个{token}，升 1～5 星各需要 1、1、1、2、3 个，所以 1 星要 2 张、3 星要 4 张、5 星要 9 张（没算活动、商店给的{token}）。',
+    gcCostNote: '{res}按五抽 {five}、单抽 {one} 计算，{item}一个抽一次；{item}不足 5 个时，五抽缺的次数按五抽的价格补{res}。',
+    gcSkip: '自选心愿的卡池（将相星河等）和问鼎九州这类卡池没有列出。',
+    gcSim: '模拟抽卡', gcSimNote: '用上面选的卡池抽抽看，概率和保底跟上面一样。只是好玩，跟游戏里实际会抽到什么无关。',
+    gcOne: '招募1次', gcFive: '招募5次', gcReset: '重置', gcSimStart: '按「招募1次」或「招募5次」开始。',
+    gcSimDraws: '招募次数', gcSimSpent: '花费', gcSimEvery: '平均 {n} 抽一张', gcBothGot: '当期两项都抽到了',
+    gcNew: '新', gcSimSsr: '抽到的 SSR', gcSimAt: '第 {n} 抽', gcSimGap: '隔 {n} 抽', gcPity: '保底',
     tabEagle: '战鹰', eagleLv: '战鹰等级', eagleSkillQ: '技能品质', eagleAttrLv: '属性等级 {n}', eagleExp: '升级经验',
     eagleSkillNote: '训鹰完成时从这两个技能随机获得一个；技能每 10 级强化一次。',
     eagleBaseNote: '部队中所有武将都受影响。技能和三条随机属性都是 SSR 时为 UR，否则与技能品质相同。',
@@ -1633,7 +1742,7 @@ const I18N = {
     opens: 'Unlocks', viewCost: 'Upgrade cost', viewFx: 'Effects', canBuild: 'Can build', fxNote: 'Effects are the values after reaching that level; gold marks the ones that change at that level.',
     expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop Capacity', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
     expNote: 'EXP comes from the game data; the general level cap depends on the {b} level.',
-    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, War Eagles, world target garrisons and rewards, building upgrade costs and general EXP.',
+    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, War Eagles, world target garrisons and rewards, recruit odds, building upgrade costs and general EXP.',
     codePh: 'Paste a share code: roster (SG…) or teams (SGT1…)', load: 'Load', setMine: 'Set as mine',
     setMineTip: 'When viewing other people\'s teams, generals and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
     tabHeroes: 'Generals', tabTactics: 'Tactics', tabTeams: 'Teams', modeShare: 'Roster & Teams', modeData: 'Game Data', tabCodexHeroes: 'General Codex', tabCodexTactics: 'Tactic Encyclopedia',
@@ -1649,6 +1758,22 @@ const I18N = {
     npcFixed: 'Guaranteed', npcRandom: '{n} random', npcFirst: 'First defeat', npcWin: 'Victory rewards',
     npcCollect: 'Tuntian (per hour)', npcConquer: 'Capture rewards', npcGridNote: 'Quality {q}. Occupying takes {a} ({b} late at night).',
     npcQiangNote: 'A Qiang Tribe leaves {h} after it appears.', npcSeasonNote: 'Drops follow the Season 2 settings.', hoursN: '{n} h', minsN: '{n} min',
+    tabGacha: 'Recruit Odds', gcNote: 'How many draws it takes to get a general or tactic, or to raise a general to a star level, using the rates and guarantees in the game\'s pool rules.',
+    gcPool: 'Pool', gcLimited: 'Limited pools', gcStandard: 'Standard pools', gcTarget: 'Target', gcFeatured: 'Featured',
+    gcNow: 'Now', gcGoal: 'Goal', gcNone: 'Not owned', gcOwn: 'Owned', gcStar: '{n}★',
+    gcSsrLeft: 'SSR guaranteed in', gcWishLeft: 'Featured guaranteed in', gcTimes: 'draws', gcGot: 'Already got from this pool:',
+    gcHave: 'You have', gcTotal: '{n} draws in total',
+    gcInBudget: 'Within {n} draws', gcMean: 'Average', gcHalf: '50% chance', gcP90: '90% chance', gcMax: 'At most (guaranteed)',
+    gcDrawsN: '{n} draws', gcCostN: '≈ {n} {res}', gcDone: 'Goal already reached.',
+    gcRate: 'Chance of {name} per draw: {p}.', gcTblDraws: 'Draws', gcTblProb: 'Chance',
+    gcRules: 'Based on the pool rules: each draw has a {p} chance of SSR, and after {f1} draws without one the next is a guaranteed SSR ({ssr} overall). In limited pools, one of the featured general and tactic is guaranteed within {wf} draws; the count resets when you get one, and the guarantee ends once you have both. In the "guaranteed in" fields, enter the N from "guaranteed in N draws" on the recruit screen.',
+    gcStarNote: 'A duplicate general becomes 1 {token}. Stars 1–5 need 1, 1, 1, 2 and 3, so 1★ takes 2 copies, 3★ takes 4 and 5★ takes 9 ({token}s from events and shops are not counted).',
+    gcCostNote: '{res} are counted at {five} per 5 draws and {one} per single draw; each {item} is one draw. With fewer than 5 {item}s, the missing draws of a 5-draw cost {res} at the 5-draw price.',
+    gcSkip: 'Pools where you pick your own wishes (Celestial Heroes, etc.) and pools like Seizing the Throne are not listed.',
+    gcSim: 'Recruit Simulator', gcSimNote: 'Try recruiting from the pool selected above, with the same rates and guarantees. Just for fun: it has nothing to do with what you will actually get in the game.',
+    gcOne: 'Recruit x1', gcFive: 'Recruit x5', gcReset: 'Reset', gcSimStart: 'Press "Recruit x1" or "Recruit x5" to start.',
+    gcSimDraws: 'Draws', gcSimSpent: 'Spent', gcSimEvery: '1 per {n} draws', gcBothGot: 'Both featured items obtained',
+    gcNew: 'New', gcSimSsr: 'SSRs obtained', gcSimAt: 'Draw {n}', gcSimGap: '{n} since last', gcPity: 'Guaranteed',
     tabEagle: 'War Eagles', eagleLv: 'War Eagle Lv.', eagleSkillQ: 'Skill quality', eagleAttrLv: 'Attribute Lv.{n}', eagleExp: 'Level-up EXP',
     eagleSkillNote: 'A trained eagle gets one of these two skills at random. The skill is enhanced every 10 levels.',
     eagleBaseNote: 'Applies to every general in the troop. UR when the skill and all three random attributes are SSR; otherwise the same quality as the skill.',
@@ -1709,7 +1834,7 @@ const I18N = {
     opens: 'Mở khóa', viewCost: 'Chi phí nâng cấp', viewFx: 'Hiệu quả', canBuild: 'Có thể xây', fxNote: 'Hiệu quả là giá trị sau khi lên cấp đó; màu vàng là giá trị thay đổi ở cấp đó.',
     expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Lãnh quân', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
     expNote: 'Kinh nghiệm lấy từ dữ liệu game; giới hạn cấp tướng phụ thuộc cấp {b}.',
-    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, Chiến Ưng, thủ quân và thưởng mục tiêu dã ngoại, chi phí nâng cấp công trình, kinh nghiệm tướng.',
+    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, Chiến Ưng, thủ quân và thưởng mục tiêu dã ngoại, tỷ lệ chiêu mộ, chi phí nâng cấp công trình, kinh nghiệm tướng.',
     codePh: 'Dán mã chia sẻ: tướng & chiến pháp (SG…) hoặc đội hình (SGT1…)', load: 'Tải', setMine: 'Đặt là của tôi',
     setMineTip: 'Khi xem đội hình của người khác, tướng và chiến pháp bạn chưa có sẽ được đánh dấu', copyRoster: 'Sao chép liên kết',
     tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình', modeShare: 'Chia sẻ & Đội hình', modeData: 'Dữ liệu game', tabCodexHeroes: 'Đồ giám Tướng', tabCodexTactics: 'Đồ giám Chiến pháp',
@@ -1725,6 +1850,22 @@ const I18N = {
     npcFixed: 'Chắc chắn nhận', npcRandom: 'Ngẫu nhiên {n}', npcFirst: 'Lần đầu đánh bại', npcWin: 'Thưởng chiến thắng',
     npcCollect: 'Đồn điền (mỗi giờ)', npcConquer: 'Thưởng công chiếm', npcGridNote: 'Phẩm chất {q}. Chiếm đóng mất {a} (đêm khuya {b}).',
     npcQiangNote: 'Bộ lạc Khương Tộc rời đi sau {h} kể từ khi xuất hiện.', npcSeasonNote: 'Vật phẩm rơi theo cấu hình mùa 2.', hoursN: '{n} giờ', minsN: '{n} phút',
+    tabGacha: 'Tỷ lệ chiêu mộ', gcNote: 'Tính số lần chiêu mộ cần để nhận tướng, chiến pháp mục tiêu, hoặc nâng tướng lên số sao mong muốn, theo tỷ lệ và bảo hiểm trong hướng dẫn hồ thẻ.',
+    gcPool: 'Hồ thẻ', gcLimited: 'Hồ thẻ giới hạn', gcStandard: 'Hồ thẻ thường trú', gcTarget: 'Mục tiêu', gcFeatured: 'Kỳ này',
+    gcNow: 'Hiện tại', gcGoal: 'Muốn đạt', gcNone: 'Chưa có', gcOwn: 'Sở hữu', gcStar: '{n} sao',
+    gcSsrLeft: 'Bảo hiểm SSR còn', gcWishLeft: 'Bảo hiểm kỳ này còn', gcTimes: 'lần', gcGot: 'Đã nhận ở hồ thẻ này:',
+    gcHave: 'Đang có', gcTotal: 'Tổng {n} lần',
+    gcInBudget: 'Trong {n} lần', gcMean: 'Trung bình', gcHalf: 'Cơ hội 50%', gcP90: 'Cơ hội 90%', gcMax: 'Tối đa (bảo hiểm)',
+    gcDrawsN: '{n} lần', gcCostN: '≈ {n} {res}', gcDone: 'Đã đạt mục tiêu.',
+    gcRate: 'Tỷ lệ nhận {name} mỗi lần: {p}.', gcTblDraws: 'Số lần', gcTblProb: 'Tỷ lệ đạt',
+    gcRules: 'Tính theo hướng dẫn hồ thẻ: mỗi lần có {p} ra SSR, {f1} lần liên tiếp không ra thì lần thứ {f} chắc chắn SSR (tỷ lệ tổng {ssr}). Ở hồ thẻ giới hạn, trong {wf} lần chắc chắn nhận 1 trong tướng và chiến pháp kỳ này; nhận được 1 thì đếm lại, nhận đủ cả 2 thì hết bảo hiểm. Ô "còn" điền số N trên màn hình chiêu mộ ("N lần chắc chắn nhận").',
+    gcStarNote: 'Tướng trùng đổi thành 1 {token}. Lên 1–5 sao cần lần lượt 1, 1, 1, 2, 3, nên 1 sao cần 2 thẻ, 3 sao cần 4, 5 sao cần 9 (chưa tính {token} từ sự kiện, cửa hàng).',
+    gcCostNote: '{res} tính theo {five} cho 5 lần, {one} cho 1 lần; mỗi {item} là 1 lần. Có ít hơn 5 {item} thì số lần còn thiếu của lượt chiêu mộ x5 trả {res} theo giá x5.',
+    gcSkip: 'Không liệt kê hồ thẻ tự chọn nguyện vọng (Tướng Tướng Tinh Hà…) và các hồ như Vấn Đỉnh Cửu Châu.',
+    gcSim: 'Mô phỏng chiêu mộ', gcSimNote: 'Thử chiêu mộ ở hồ thẻ đã chọn phía trên, cùng tỷ lệ và bảo hiểm. Chỉ để vui, không liên quan đến kết quả thật trong game.',
+    gcOne: 'Chiêu mộ x1', gcFive: 'Chiêu mộ x5', gcReset: 'Đặt lại', gcSimStart: 'Bấm "Chiêu mộ x1" hoặc "Chiêu mộ x5" để bắt đầu.',
+    gcSimDraws: 'Số lần', gcSimSpent: 'Đã tiêu', gcSimEvery: 'Trung bình {n} lần được 1', gcBothGot: 'Đã nhận đủ 2 mục kỳ này',
+    gcNew: 'Mới', gcSimSsr: 'SSR đã nhận', gcSimAt: 'Lần {n}', gcSimGap: 'cách {n} lần', gcPity: 'Bảo hiểm',
     tabEagle: 'Chiến Ưng', eagleLv: 'Cấp Chiến Ưng', eagleSkillQ: 'Phẩm chất kỹ năng', eagleAttrLv: 'Cấp thuộc tính {n}', eagleExp: 'Kinh nghiệm thăng cấp',
     eagleSkillNote: 'Sau khi Huấn Ưng, nhận ngẫu nhiên 1 trong 2 kỹ năng này; kỹ năng được cường hóa mỗi 10 cấp.',
     eagleBaseNote: 'Áp dụng cho mọi tướng trong đội. Là UR khi kỹ năng và cả 3 thuộc tính ngẫu nhiên đều SSR; nếu không thì cùng phẩm chất với kỹ năng.',
@@ -1785,6 +1926,8 @@ const state = {
   dheroFilter: { f: 'all', q: 0, st: 0 }, dtacFilter: { type: 'all', q: 0 }, recFilter: { st: 0, hero: 0, own: false },
   eagle: { kind: 0, lv: 40, q: 4, slv: 20 },
   npc: { k: 'grid', lv: {} },
+  // 抽卡機率：pool 0 = 第一個（最新的限定卡池）；ssr、wish、item、res 存輸入框的原字（null = 預設值）
+  gacha: { pool: 0, tgt: '', cur: 0, goal: 1, ssr: null, wish: null, got: [0, 0], item: null, res: null },
   bld: { id: (C.buildings && C.buildings[0] && C.buildings[0].id) || 0, from: null, to: null },
   exp: { from: 1, to: null },
 };
@@ -2387,6 +2530,248 @@ function renderNpcDyn() {
   $('npDyn').innerHTML = html;
 }
 
+// ---------- 抽卡機率 ----------
+// 卡池資料見 build_web.gacha_data。每抽：p 出 SSR，連續 f−1 抽沒出時第 f 抽必出；出 SSR 時照各項機率占 SSR 合計的比例決定是哪一項。
+// 限定卡池的當期兩項：距離上次拿到「新的」當期項目滿 wf 抽時，那一抽必得還沒拿到的一項（兩項都沒拿到時各半），兩項都拿到後不再保底。
+// 狀態：距上次 SSR 幾抽 a、距上次拿到新當期項目幾抽 w、已拿到的當期項目 g（位元）、這次抽到目標幾張 c。
+// 當期兩項都拿到（或常駐卡池）後用不到 w、g，改用只有 (a, c) 的小陣列，抽上萬次也算得快。
+const G = C.gacha;
+const GC_COPIES = [0, 1, 2, 3, 4, 6, 9];   // 未擁有、0～5 星要幾張（升 1～5 星各要 1、1、1、2、3 個信物，重複一張換一個）
+const GC_MAX = 100000;
+function gachaCdf(o) {
+  const { p, F, WF, ws, ti, ts, need } = o;   // ws：當期各項占 SSR 的比例；ti：目標是第幾個當期項目（−1 = 不是）；ts：非當期目標占 SSR 的比例
+  const nW = ws.length, full = (1 << nW) - 1, wsum = ws.reduce((x, y) => x + y, 0);
+  const tc = ti >= 0 ? ws[ti] : ts;            // 當期都拿到之後，每次 SSR 是目標的比例
+  const NO = nW ? F * WF * full * need : 0, NC = F * need;
+  let O = new Float64Array(NO), O2 = new Float64Array(NO), K = new Float64Array(NC), K2 = new Float64Array(NC);
+  const oi = (a, w, g, c) => ((a * WF + w) * full + g) * need + c;
+  let open = o.g0 !== full, hit = 0, cum = 0;
+  if (open) O[oi(o.a0, o.w0, o.g0, 0)] = 1; else K[o.a0 * need] = 1;
+  const put = (a, w, g, c, m) => {
+    if (c >= need) hit += m;
+    else if (g === full) K2[a * need + c] += m;
+    else O2[oi(a, w, g, c)] += m;
+  };
+  const cdf = [0];   // cdf[n] = 抽 n 次內達成的機率
+  for (let n = 1; n <= GC_MAX && cum < 1 - 1e-9; n++) {
+    hit = 0; K2.fill(0);
+    if (open) {
+      O2.fill(0);
+      for (let a = 0; a < F; a++) for (let w = 0; w < WF; w++) for (let g = 0; g < full; g++) for (let c = 0; c < need; c++) {
+        const q = O[oi(a, w, g, c)];
+        if (!q) continue;
+        if (w === WF - 1) {   // 當期保底
+          const left = [];
+          for (let i = 0; i < nW; i++) if (!(g >> i & 1)) left.push(i);
+          for (const i of left) put(0, 0, g | 1 << i, c + (i === ti ? 1 : 0), q / left.length);
+          continue;
+        }
+        const ps = a === F - 1 ? 1 : p, s = q * ps;
+        for (let i = 0; i < nW; i++) put(0, g >> i & 1 ? w + 1 : 0, g | 1 << i, c + (i === ti ? 1 : 0), s * ws[i]);
+        if (ti < 0) put(0, w + 1, g, c + 1, s * ts);
+        put(0, w + 1, g, c, s * (1 - wsum - (ti < 0 ? ts : 0)));
+        if (ps < 1) put(a + 1, w + 1, g, c, q * (1 - ps));
+      }
+      [O, O2] = [O2, O];
+      open = O.some(v => v > 0);
+    }
+    for (let a = 0; a < F; a++) for (let c = 0; c < need; c++) {
+      const q = K[a * need + c];
+      if (!q) continue;
+      const ps = a === F - 1 ? 1 : p, s = q * ps;
+      if (c + 1 >= need) hit += s * tc; else K2[c + 1] += s * tc;
+      K2[c] += s * (1 - tc);
+      if (ps < 1) K2[(a + 1) * need + c] += q * (1 - ps);
+    }
+    [K, K2] = [K2, K];
+    cum += hit;
+    cdf.push(Math.min(cum, 1));
+  }
+  return cdf;
+}
+const gcPct = (x) => +(x < 1 ? x.toPrecision(3) : x.toFixed(3)) + '%';
+const gcProb = (x) => x >= 1 - 1e-9 ? '100%' : x >= 0.999 ? '>99.9%' : x > 0 && x < 0.001 ? '<0.1%' : (x * 100).toFixed(1) + '%';
+const gcNum = (v, lo, hi, d) => { const n = Math.round(+v); return v != null && v !== '' && Number.isFinite(n) && n >= lo ? Math.min(n, hi) : d; };
+// n 抽要多少龍紋璧：五抽一次買，剩下的單抽
+const gcCost = (n) => Math.floor(n / 5) * G.five + n % 5 * G.one;
+// 手上的求賢令、龍紋璧能抽幾次（遊戲 LotteryModel.SendRecruitLottery：求賢令不足 5 個時，五抽缺的次數照五抽的價錢補龍紋璧）
+function gcBudgetDraws(item, res) {
+  let n = Math.floor(item / 5) * 5;
+  const left = item % 5;
+  if (left) {
+    const pay = Math.ceil(G.five / 5 * (5 - left));
+    if (res >= pay) { res -= pay; n += 5; } else n += left;
+  }
+  return n + Math.floor(res / G.five) * 5 + Math.floor(res % G.five / G.one);
+}
+const gcPool = () => G.pools.find(x => x.id === state.gacha.pool) || G.pools[0];
+const gcName = (it) => { const x = it[0] === 'h' ? H[it[1]] : T[it[1]]; return x ? nm(x) + (it[0] === 'h' && x.em ? ' · ' + emName(x) : '') : '#' + it[1]; };
+const gcItems = (pl) => [...pl.items].sort((a, b) => (b[3] - a[3]) || (a[0] === b[0] ? 0 : a[0] === 'h' ? -1 : 1));   // 當期在前，再來武將、戰法
+function gcPoolLabel(pl) {
+  const f = pl.items.find(it => it[3] && it[0] === 'h') || pl.items.find(it => it[3]);
+  return txt(pl.n) + (f ? ' · ' + gcName(f) : '');
+}
+function renderGacha() {
+  if (!G) return;
+  const s = state.gacha, pl = gcPool(), items = gcItems(pl);
+  const it = items.find(x => x[0] + x[1] === s.tgt) || items[0];
+  s.pool = pl.id; s.tgt = it[0] + it[1];
+  const wish = items.filter(x => x[3]), bothGot = wish.length && wish.every((x, k) => s.got[k]);
+  const opt = (v, label, sel) => `<option value="${v}"${sel ? ' selected' : ''}>${esc(label)}</option>`;
+  const lbl = (k, inner) => `<label>${esc(t(k))} ${inner}</label>`;
+  const numIn = (k, v, lo, hi, cls = '') => `<input type="number" inputmode="numeric" min="${lo}"${hi ? ` max="${hi}"` : ''} value="${v ?? ''}" placeholder="0" class="${cls}" data-gc="${k}">`;
+  const poolOpts = (std) => G.pools.filter(x => x.std === std).map(x => opt(x.id, gcPoolLabel(x), x.id === pl.id)).join('');
+  const wf = (G.pools.find(x => x.wf) || {}).wf;
+  let html = `<div class="data-head"><h2>${esc(t('tabGacha'))}</h2><div class="dt-sub">${esc(t('gcNote'))}</div></div>
+    <div class="calc-card gc-card">
+      <div class="calc">${lbl('gcPool', `<select data-gc="pool"><optgroup label="${esc(t('gcLimited'))}">${poolOpts(0)}</optgroup><optgroup label="${esc(t('gcStandard'))}">${poolOpts(1)}</optgroup></select>`)}
+        ${lbl('gcTarget', `<select data-gc="tgt">${items.map(x => opt(x[0] + x[1], gcName(x) + (x[3] ? ' · ' + t('gcFeatured') : '') + ' · ' + gcPct(x[2]), x === it)).join('')}</select>`)}</div>`;
+  if (it[0] === 'h') html += `<div class="calc">${lbl('gcNow', `<select data-gc="cur">${[0, 1, 2, 3, 4, 5].map(i => opt(i, i ? t('gcStar', { n: i - 1 }) : t('gcNone'), i === s.cur)).join('')}</select>`)}
+      <span class="calc-arrow" aria-hidden="true">→</span>
+      ${lbl('gcGoal', `<select data-gc="goal">${[1, 2, 3, 4, 5, 6].map(i => opt(i, i === 1 ? t('gcOwn') : t('gcStar', { n: i - 1 }), i === s.goal)).join('')}</select>`)}</div>`;
+  html += `<div class="calc">${lbl('gcSsrLeft', numIn('ssr', gcNum(s.ssr, 1, pl.f, pl.f), 1, pl.f) + ' ' + esc(t('gcTimes')))}`;
+  if (wish.length) html += (bothGot ? '' : lbl('gcWishLeft', numIn('wish', gcNum(s.wish, 1, pl.wf, pl.wf), 1, pl.wf) + ' ' + esc(t('gcTimes'))))
+    + `<span class="gc-got">${esc(t('gcGot'))} ${wish.map((x, k) => `<label><input type="checkbox" data-gc="got${k}"${s.got[k] ? ' checked' : ''}>${esc(gcName(x))}</label>`).join('')}</span>`;
+  html += `</div>
+      <div class="calc">${lbl('gcHave', numIn('item', s.item, 0) + ' ' + esc(txt(G.item)))}
+        <label>${numIn('res', s.res, 0, 0, 'wide')} ${esc(txt(G.res))}</label><span class="gc-sum" id="gcSum"></span></div>
+      <div class="total" id="gcKpi"></div>
+    </div>
+    <p class="dt-sub gc-rate" id="gcRate"></p><div id="gcTbl"></div>
+    <p class="legend">${esc(t('gcRules', { p: gcPct(pl.p * 100), f1: pl.f - 1, f: pl.f, ssr: gcPct(pl.items.reduce((a, x) => a + x[2], 0)), wf }))}<br>
+      ${esc(t('gcStarNote', { token: txt(G.token) }))}<br>
+      ${esc(t('gcCostNote', { res: txt(G.res), item: txt(G.item), five: fmtN(G.five), one: fmtN(G.one) }))}<br>${esc(t('gcSkip'))}</p>
+    <div class="gc-sim" id="gcSim"></div>`;
+  $('gachaBody').innerHTML = html;
+  renderGachaDyn();
+  if (!gcSim || gcSim.pool !== pl.id) gcSim = gcSimNew(pl);
+  renderGcSim(false);
+}
+function renderGachaDyn() {
+  const s = state.gacha, pl = gcPool(), items = gcItems(pl), it = items.find(x => x[0] + x[1] === s.tgt) || items[0];
+  const wish = items.filter(x => x[3]), ssr = pl.items.reduce((a, x) => a + x[2], 0);
+  const c0 = it[0] === 'h' ? GC_COPIES[s.cur] : 0, need = (it[0] === 'h' ? GC_COPIES[s.goal] : 1) - c0;
+  const draws = gcBudgetDraws(gcNum(s.item, 0, 1e9, 0), gcNum(s.res, 0, 1e12, 0));
+  $('gcSum').innerHTML = draws ? esc(t('gcTotal', { n: '\u0001' })).replace('\u0001', `<b>${fmtN(draws)}</b>`) : '';
+  $('gcRate').textContent = t('gcRate', { name: gcName(it), p: gcPct(it[2]) });
+  if (need <= 0) { $('gcKpi').innerHTML = `<div class="kpi time"><b>${esc(t('gcDone'))}</b></div>`; $('gcTbl').innerHTML = ''; return; }
+  const ti = wish.indexOf(it), F = pl.f, WF = pl.wf || 1;
+  let g0 = 0;
+  wish.forEach((x, k) => { if (s.got[k]) g0 |= 1 << k; });
+  const cdf = gachaCdf({ p: pl.p, F, WF, ws: wish.map(x => x[2] / ssr), ti, ts: ti < 0 ? it[2] / ssr : 0, need,
+    a0: F - gcNum(s.ssr, 1, F, F), w0: wish.length ? WF - gcNum(s.wish, 1, WF, WF) : 0, g0 });
+  const end = cdf.length - 1, at = (x) => { const i = cdf.findIndex(v => v >= x - 1e-12); return i < 0 ? null : i; };
+  let mean = 0;
+  for (const v of cdf) mean += 1 - v;
+  // 有上限的只有：目標是當期項目、只差這一張、這個卡池還沒抽到它
+  const capped = ti >= 0 && need === 1 && !(g0 >> ti & 1);
+  const kpi = (label, n) => `<div class="kpi"><span class="kl">${esc(label)}</span><b>${n == null ? '—' : esc(t('gcDrawsN', { n: fmtN(n) }))}</b>`
+    + (n == null ? '' : `<small>${esc(t('gcCostN', { n: fmtN(gcCost(n)), res: txt(G.res) }))}</small>`) + '</div>';
+  let k = draws ? `<div class="kpi time"><span class="kl">${esc(t('gcInBudget', { n: fmtN(draws) }))}</span><b>${gcProb(cdf[Math.min(draws, end)])}</b></div>` : '';
+  k += kpi(t('gcMean'), cdf[end] >= 1 - 1e-9 ? Math.round(mean) : null) + kpi(t('gcHalf'), at(0.5)) + kpi(t('gcP90'), at(0.9));
+  if (capped) k += kpi(t('gcMax'), at(1 - 1e-9));
+  $('gcKpi').innerHTML = k;
+  // 表格：抽數取整數間隔，列到 99%（有上限的列到上限）
+  const hi = (capped ? at(1 - 1e-9) : at(0.99)) || end;
+  const step = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000].find(x => hi / x <= 12) || 20000;
+  const rows = [];
+  for (let n = step; ; n += step) { rows.push(n); if (n >= hi) break; }
+  $('gcTbl').innerHTML = `<div class="tbl-scroll gc-tbl"><table class="dt"><thead><tr><th class="l">${esc(t('gcTblDraws'))}</th><th>${esc(txt(G.res))}</th><th>${esc(t('gcTblProb'))}</th></tr></thead><tbody>`
+    + rows.map(n => `<tr class="${n <= draws ? 'in' : ''}"><td class="l">${fmtN(n)}</td><td>${fmtN(gcCost(n))}</td><td>${gcProb(cdf[Math.min(n, end)])}</td></tr>`).join('')
+    + '</tbody></table></div>';
+}
+
+// ---------- 模擬抽卡 ----------
+// 跟上面的計算器同一套規則（見 gachaCdf 的註解），只是真的擲骰子。沒出 SSR 時照 G.srShare 分 SR（各項機率相同）
+// 和結義之銘（照各數量的機率）。換卡池就重來；換語言、換目標不影響。
+let gcSim = null;
+const gcSimNew = (pl) => ({ pool: pl.id, n: 0, cost: 0, a: 0, w: 0, g: 0, cnt: {}, log: [], r: 0, last: [], lastSsr: 0 });
+const gcPick = (list, wt) => {
+  let x = Math.random() * list.reduce((s, v) => s + wt(v), 0);
+  for (const v of list) { x -= wt(v); if (x < 0) return v; }
+  return list[list.length - 1];
+};
+// 未擁有、0～5 星：c 張是幾星
+const gcStars = (c) => { let k = 0; while (k < 5 && GC_COPIES[k + 2] <= c) k++; return k; };
+function gcSimDraw(s, pl) {
+  const wish = pl.items.filter(x => x[3]), full = (1 << wish.length) - 1;
+  s.n++;
+  let it = null, pity = false;
+  if (s.g !== full && s.w === pl.wf - 1) { it = gcPick(wish.filter((x, i) => !(s.g >> i & 1)), () => 1); pity = true; }   // 當期保底
+  else if (s.a === pl.f - 1) { it = gcPick(pl.items, x => x[2]); pity = true; }   // SSR 保底
+  else if (Math.random() < pl.p) it = gcPick(pl.items, x => x[2]);
+  let d;
+  if (it) {
+    const i = wish.indexOf(it);
+    if (i >= 0 && !(s.g >> i & 1)) { s.g |= 1 << i; s.w = 0; } else if (s.g !== full) s.w++;
+    s.a = 0;
+    s.log.push({ n: s.n, k: it[0], id: it[1], wish: !!it[3], pity, gap: s.n - s.lastSsr });
+    s.lastSsr = s.n;
+    d = { k: it[0], id: it[1], wish: !!it[3], q: 4 };
+  } else {
+    s.a++;
+    if (s.g !== full) s.w++;
+    if (Math.random() >= G.srShare) { const x = gcPick(G.r, y => y[1]); s.r += x[0]; return { k: 'r', num: x[0] }; }
+    const x = gcPick(G.sr, () => 1);
+    d = { k: x[0], id: x[1], wish: false, q: 3 };
+  }
+  d.c = s.cnt[d.k + d.id] = (s.cnt[d.k + d.id] || 0) + 1;
+  return d;
+}
+function gcSimCard(d, i) {
+  const st = `style="--d:${i * 110}ms"`;
+  if (d.k === 'r') return `<div class="tile gc-r" ${st}><div class="portrait"><div class="gc-rimg">×${d.num}</div></div>
+    <div class="info"><div class="name">${esc(txt(G.rItem))}</div><div class="gc-cnt">&nbsp;</div></div></div>`;
+  const x = d.k === 'h' ? H[d.id] : T[d.id];
+  const img = x && x.img ? `<img src="img/${x.img}" alt="">` : '<div class="gc-rimg"></div>';
+  let meta = d.c === 1 ? `<b>${esc(t('gcNew'))}</b>` : '×' + d.c;
+  if (d.k === 'h' && d.q === 4 && d.c > 1) meta += ' · ' + esc(t('gcStar', { n: gcStars(d.c) }));
+  return `<div class="tile q${d.q}" data-k="${d.k === 'h' ? 'hero' : 'tac'}" data-id="${d.id}" tabindex="0" ${st}><div class="portrait">${img}
+    ${d.wish ? `<span class="gc-tag">${esc(t('gcFeatured'))}</span>` : ''}</div>
+    <div class="info"><div class="name">${esc(gcName([d.k, d.id]))}</div><div class="gc-cnt">${meta}</div></div></div>`;
+}
+function renderGcSim(anim) {
+  const el = $('gcSim');
+  if (!el) return;
+  const s = gcSim, pl = gcPool(), wish = pl.items.filter(x => x[3]), full = (1 << wish.length) - 1;
+  const btn = (n, k, cost) => `<button class="primary" data-sim="${n}">${esc(t(k))}<small>${fmtN(cost)} ${esc(txt(G.res))}</small></button>`;
+  let pity = `${esc(t('gcSsrLeft'))} <b>${pl.f - s.a}</b> ${esc(t('gcTimes'))}`;
+  if (wish.length) pity += ' · ' + (s.g === full ? esc(t('gcBothGot')) : `${esc(t('gcWishLeft'))} <b>${pl.wf - s.w}</b> ${esc(t('gcTimes'))}`);
+  const kpi = (label, val, small) => `<div class="kpi"><span class="kl">${esc(label)}</span><b>${val}</b>${small ? `<small>${esc(small)}</small>` : ''}</div>`;
+  const ns = s.log.length;
+  let html = `<div class="data-head"><h2>${esc(t('gcSim'))}</h2><div class="dt-sub">${esc(t('gcSimNote'))}</div></div>
+    <div class="calc-card">
+      <div class="calc">${btn(1, 'gcOne', G.one)}${btn(5, 'gcFive', G.five)}<button data-sim="0"${s.n ? '' : ' disabled'}>${esc(t('gcReset'))}</button>
+        <span class="gc-sum">${pity}</span></div>
+      ${s.n ? `<div class="total">${kpi(t('gcSimDraws'), fmtN(s.n))}${kpi(t('gcSimSpent'), fmtN(s.cost), txt(G.res))}
+        ${kpi('SSR', fmtN(ns), ns ? t('gcSimEvery', { n: +(s.n / ns).toFixed(1) }) : '')}${kpi(txt(G.rItem), fmtN(s.r))}</div>` : ''}
+    </div>`;
+  html += s.last.length ? `<div class="gc-draw${anim ? ' gc-anim' : ''}">${s.last.map(gcSimCard).join('')}</div>`
+    : `<p class="dt-sub gc-rate">${esc(t('gcSimStart'))}</p>`;
+  if (ns) {
+    // 抽到的 SSR：當期在前，再照張數
+    const got = Object.entries(s.cnt).map(([key, c]) => ({ k: key[0], id: +key.slice(1), c }))
+      .filter(x => pl.items.some(it => it[0] === x.k && it[1] === x.id))
+      .map(x => ({ ...x, wish: pl.items.some(it => it[3] && it[0] === x.k && it[1] === x.id) }))
+      .sort((a, b) => (b.wish - a.wish) || (b.c - a.c));
+    html += `<div class="gc-haul"><h3>${esc(t('gcSimSsr'))}</h3><div class="gc-chips">`
+      + got.map(x => `<span class="gc-chip${x.wish ? ' wish' : ''}">${esc(gcName([x.k, x.id]))} ×${x.c}${x.k === 'h' && x.c > 1 ? ' · ' + esc(t('gcStar', { n: gcStars(x.c) })) : ''}</span>`).join('')
+      + '</div><ol class="gc-log">'
+      + s.log.slice(-200).reverse().map(x => `<li><span class="n">${esc(t('gcSimAt', { n: fmtN(x.n) }))}</span><span>${esc(gcName([x.k, x.id]))}</span>`
+        + (x.wish ? `<em>${esc(t('gcFeatured'))}</em>` : '') + (x.pity ? `<em>${esc(t('gcPity'))}</em>` : '')
+        + `<small>${esc(t('gcSimGap', { n: x.gap }))}</small></li>`).join('')
+      + '</ol></div>';
+  }
+  el.innerHTML = html;
+}
+function gcSimRun(n) {
+  const pl = gcPool();
+  gcSim.last = [];
+  for (let i = 0; i < n; i++) gcSim.last.push(gcSimDraw(gcSim, pl));
+  gcSim.cost += n === 5 ? G.five : G.one;
+  renderGcSim(true);
+}
+
 // 兩大部分各有自己的分頁，切過去時回到那部分上次看的分頁
 const TABS = [...document.querySelectorAll('.tabs [role=tab]')];
 const modeOf = (tab) => TABS.find(b => b.dataset.tab === tab).dataset.mode;
@@ -2665,7 +3050,7 @@ function teamsText(url) {
   return lines.join('\n');
 }
 
-function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderEagle(); renderNpc(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
+function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderEagle(); renderNpc(); renderGacha(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
 
 // ---------- 主題切換（深／淺） ----------
 const THEME_KEY = 'sgroster.theme';
@@ -2775,6 +3160,43 @@ $('npcBody').oninput = (e) => {
   state.npc.lv[state.npc.k] = +e.target.value;
   $('npVal').textContent = 'Lv.' + e.target.value;
   renderNpcDyn();
+};
+// 抽卡機率：選單、勾選框會改版面，整頁重畫；數字欄打字時只重算下面（不然輸入框會被換掉、游標跳走）
+$('gachaBody').onchange = (e) => {
+  const k = e.target.dataset.gc, s = state.gacha;
+  if (k === 'pool') { s.pool = +e.target.value; s.tgt = ''; s.ssr = s.wish = null; s.got = [0, 0]; }
+  else if (k === 'tgt') s.tgt = e.target.value;
+  else if (k === 'cur') { s.cur = +e.target.value; if (GC_COPIES[s.goal] <= GC_COPIES[s.cur]) s.goal = Math.min(6, s.cur + 1); }
+  else if (k === 'goal') s.goal = +e.target.value;
+  else if (k && k.startsWith('got')) s.got[+k.slice(3)] = e.target.checked ? 1 : 0;
+  else return;
+  renderGacha();
+};
+let gcTimer = 0;
+$('gachaBody').oninput = (e) => {
+  const k = e.target.dataset.gc;
+  if (!['ssr', 'wish', 'item', 'res'].includes(k)) return;
+  state.gacha[k] = e.target.value;
+  clearTimeout(gcTimer);
+  gcTimer = setTimeout(renderGachaDyn, 150);
+};
+// 模擬抽卡：按鈕重畫後把焦點放回同一顆（鍵盤連按）；抽到的武將、戰法點了開詳細資料
+$('gachaBody').onclick = (e) => {
+  const b = e.target.closest('[data-sim]');
+  if (b) {
+    const n = +b.dataset.sim;
+    if (n) gcSimRun(n); else { gcSim = gcSimNew(gcPool()); renderGcSim(false); }
+    const f = $('gcSim').querySelector(`[data-sim="${n || 1}"]`);
+    if (f) f.focus({ preventScroll: true });
+    return;
+  }
+  const tl = e.target.closest('.gc-draw .tile[data-k]');
+  if (tl) openDetail(tl.dataset.k, +tl.dataset.id);
+};
+$('gachaBody').onkeydown = (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const tl = e.target.closest('.gc-draw .tile[data-k]');
+  if (tl && e.target === tl) { e.preventDefault(); openDetail(tl.dataset.k, +tl.dataset.id); }
 };
 $('eagleBody').oninput = (e) => {
   const k = e.target.dataset.eg;
