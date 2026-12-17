@@ -1203,6 +1203,27 @@ table.dt td.chg { color: var(--gold); font-weight: 700; }
 .eg-exp { display: grid; gap: 0 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: start; }
 .eg-exp .tbl-scroll { max-height: 420px; }
 .eg-sys { margin-top: 22px; }
+/* 同盟謀略：圖示是遊戲的（圓形底圖＋金色圖案），選擇鈕沿用戰鷹的 .eg-kinds */
+.st-kinds img { background: none; }
+.st-head { display: flex; align-items: center; gap: 12px; margin: 18px 0 0; }
+.st-head img { width: 56px; height: 56px; flex: none; }
+.st-head h3 { margin: 0; }
+.st-desc { margin: 10px 0 0; }
+.st-info { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 12px 0 0; font-size: 13px; line-height: 1.6; }
+.st-info dt { color: var(--muted); font-weight: 600; }
+.st-info dd { margin: 0; }
+.st-up { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 8px 0 0; font-size: 13px; line-height: 1.6; }
+.st-up dt { color: var(--muted); font-weight: 600; }
+.st-up dd { margin: 0; }
+.st-up dd small { color: var(--muted); }
+.st-tbl { max-width: 760px; max-height: none; }
+.st-tbl tr[data-st-lv] { cursor: pointer; }
+.st-small { max-width: 420px; }
+.st-kpi { margin-top: 14px; }
+@media (max-width: 600px) {
+  .st-info, .st-up { grid-template-columns: 1fr; gap: 2px; }
+  .st-info dd, .st-up dd { margin-bottom: 6px; }
+}
 /* 野外目標 */
 .np-kinds { flex-wrap: wrap; }
 .np-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--muted); margin: -4px 0 10px; }
@@ -1404,6 +1425,7 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
     <button role="tab" data-tab="eagle" data-mode="data" aria-selected="false" data-i18n="tabEagle" hidden></button>
     <button role="tab" data-tab="npc" data-mode="data" aria-selected="false" data-i18n="tabNpc" hidden></button>
     <button role="tab" data-tab="gacha" data-mode="data" aria-selected="false" data-i18n="tabGacha" hidden></button>
+    <button role="tab" data-tab="strat" data-mode="data" aria-selected="false" data-i18n="tabStrat" hidden></button>
     <button role="tab" data-tab="buildings" data-mode="data" aria-selected="false" data-i18n="tabBuildings" hidden></button>
     <button role="tab" data-tab="exp" data-mode="data" aria-selected="false" data-i18n="tabHeroExp" hidden></button>
   </nav>
@@ -1446,6 +1468,9 @@ button.cond:hover { border-color: var(--gold); color: var(--gold); background: v
   </section>
   <section id="tab-gacha" hidden>
     <div class="panel" id="gachaBody"></div>
+  </section>
+  <section id="tab-strat" hidden>
+    <div class="panel" id="stratBody"></div>
   </section>
   <section id="tab-heroes">
     <div class="filters" id="heroPanel">
@@ -1553,7 +1578,7 @@ const I18N = {
     opens: '開放', viewCost: '升級消耗', viewFx: '建築效果', canBuild: '可建造', fxNote: '效果是升到那一級後的數值，金色是這一級有變的。',
     expTo: '升到這一級', expCum: '從 1 級累計', troopCap: '帶兵上限', palaceNeed: '所需{b}等級', expNeed: '需要經驗',
     expNote: '經驗取自設定表；武將等級上限由{b}等級決定。',
-    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，戰鷹，野外目標的守軍和獎勵，抽卡機率，建築升級的資源和時間，武將升級經驗。',
+    title: '三國志王戰工具', sub: '「分享與配隊」：貼上匯出工具的字串，看自己或朋友持有的武將、戰法，排好配隊把連結分享出去。「遊戲資料」：武將、戰法圖鑑，官方推薦陣容，戰鷹，野外目標的守軍和獎勵，抽卡機率，同盟謀略，建築升級的資源和時間，武將升級經驗。',
     codePh: '貼上分享字串：武將戰法（SG…）或配隊（SGT1…）', load: '載入', setMine: '設為我的',
     setMineTip: '之後看別人的配隊時，會標出你沒有的武將、戰法', copyRoster: '複製這份的連結',
     tabHeroes: '武將', tabTactics: '戰法', tabTeams: '配隊', modeShare: '分享與配隊', modeData: '遊戲資料', tabCodexHeroes: '武將圖鑑', tabCodexTactics: '戰法圖鑑',
@@ -1590,6 +1615,12 @@ const I18N = {
     gcOne: '招募1次', gcFive: '招募5次', gcReset: '重置', gcSimStart: '按「招募1次」或「招募5次」開始。',
     gcSimDraws: '招募次數', gcSimSpent: '花費', gcSimEvery: '平均 {n} 抽一張', gcBothGot: '當期兩項都抽到了',
     gcNew: '新', gcSimSsr: '抽到的 SSR', gcSimAt: '第 {n} 抽', gcSimGap: '隔 {n} 抽', gcPity: '保底',
+    // 同盟謀略：分頁名照遊戲郵件標題（MailTitle_354），欄位名大多取自文字表（catalog 的 strat.txt）；實施間隔照同盟謀略說明的用語
+    tabStrat: '同盟謀略', stNote: '各謀略的效果、適用對象、解鎖條件，以及每一級的實施時間、籌備時間和消耗、升級要的捐獻和同盟資源。拉等級看各級的效果。',
+    stRepeat: '實施間隔', stRepEnemy: '對同一敵方目標 {t}', stRepSelf: '對我方目標 {t}',
+    stDonateN: '{n} 次', stPerDonate: '每次捐 {res}，得 {rw}', stUpCost: '升級消耗', stMax: '已是最高等級。', stEach: '各 {n}',
+    stEachNote: '「各」是{res}各這個數量。', stAllNote: '點一列切到那一級。跟上一級不同的數字標成金色。',
+    stReserveNote: '儲備上限是籌備好的謀略最多能存幾次；升級消耗是升到下一級要的同盟資源。', stGuildLv: '同盟等級',
     tabEagle: '戰鷹', eagleLv: '戰鷹等級', eagleSkillQ: '技能品質', eagleAttrLv: '屬性等級 {n}', eagleExp: '升級經驗',
     eagleSkillNote: '訓鷹完成時從這兩個技能隨機得到一個；技能每 10 級強化一次。',
     eagleBaseNote: '部隊中所有武將都受影響。技能和三條隨機屬性都是 SSR 時為 UR，否則跟技能品質相同。',
@@ -1650,7 +1681,7 @@ const I18N = {
     opens: '开放', viewCost: '升级消耗', viewFx: '建筑效果', canBuild: '可建造', fxNote: '效果是升到那一级后的数值，金色是这一级有变化的。',
     expTo: '升到这一级', expCum: '从 1 级累计', troopCap: '带兵上限', palaceNeed: '所需{b}等级', expNeed: '需要经验',
     expNote: '经验取自配置表；武将等级上限由{b}等级决定。',
-    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，战鹰，野外目标的守军和奖励，抽卡概率，建筑升级的资源和时间，武将升级经验。',
+    title: '三国志王战工具', sub: '「分享与配队」：粘贴导出工具的字符串，查看自己或朋友拥有的武将、战法，排好配队把链接分享出去。「游戏资料」：武将、战法图鉴，官方推荐阵容，战鹰，野外目标的守军和奖励，抽卡概率，同盟谋略，建筑升级的资源和时间，武将升级经验。',
     codePh: '粘贴分享字符串：武将战法（SG…）或配队（SGT1…）', load: '载入', setMine: '设为我的',
     setMineTip: '之后查看别人的配队时，会标出你没有的武将、战法', copyRoster: '复制这份的链接',
     tabHeroes: '武将', tabTactics: '战法', tabTeams: '配队', modeShare: '分享与配队', modeData: '游戏资料', tabCodexHeroes: '武将图鉴', tabCodexTactics: '战法图鉴',
@@ -1682,6 +1713,11 @@ const I18N = {
     gcOne: '招募1次', gcFive: '招募5次', gcReset: '重置', gcSimStart: '按「招募1次」或「招募5次」开始。',
     gcSimDraws: '招募次数', gcSimSpent: '花费', gcSimEvery: '平均 {n} 抽一张', gcBothGot: '当期两项都抽到了',
     gcNew: '新', gcSimSsr: '抽到的 SSR', gcSimAt: '第 {n} 抽', gcSimGap: '隔 {n} 抽', gcPity: '保底',
+    tabStrat: '同盟谋略', stNote: '各谋略的效果、适用对象、解锁条件，以及每一级的实施时间、筹备时间和消耗、升级需要的捐献和同盟资源。拉等级看各级的效果。',
+    stRepeat: '实施间隔', stRepEnemy: '对同一敌方目标 {t}', stRepSelf: '对我方目标 {t}',
+    stDonateN: '{n} 次', stPerDonate: '每次捐 {res}，获得 {rw}', stUpCost: '升级消耗', stMax: '已是最高等级。', stEach: '各 {n}',
+    stEachNote: '「各」是{res}各这个数量。', stAllNote: '点一行切到那一级。跟上一级不同的数字标成金色。',
+    stReserveNote: '储备上限是筹备好的谋略最多能存几次；升级消耗是升到下一级需要的同盟资源。', stGuildLv: '同盟等级',
     tabEagle: '战鹰', eagleLv: '战鹰等级', eagleSkillQ: '技能品质', eagleAttrLv: '属性等级 {n}', eagleExp: '升级经验',
     eagleSkillNote: '训鹰完成时从这两个技能随机获得一个；技能每 10 级强化一次。',
     eagleBaseNote: '部队中所有武将都受影响。技能和三条随机属性都是 SSR 时为 UR，否则与技能品质相同。',
@@ -1742,7 +1778,7 @@ const I18N = {
     opens: 'Unlocks', viewCost: 'Upgrade cost', viewFx: 'Effects', canBuild: 'Can build', fxNote: 'Effects are the values after reaching that level; gold marks the ones that change at that level.',
     expTo: 'To this level', expCum: 'Total from Lv.1', troopCap: 'Troop Capacity', palaceNeed: '{b} level needed', expNeed: 'EXP needed',
     expNote: 'EXP comes from the game data; the general level cap depends on the {b} level.',
-    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, War Eagles, world target garrisons and rewards, recruit odds, building upgrade costs and general EXP.',
+    title: 'Three Kingdoms: Throne War Tools', sub: 'Roster & Teams: paste a code from the export tool to see the generals and tactics you or your friends own, then build teams and share the link. Game Data: the General Codex, Tactic Encyclopedia, official recommended lineups, War Eagles, world target garrisons and rewards, recruit odds, Alliance Strategies, building upgrade costs and general EXP.',
     codePh: 'Paste a share code: roster (SG…) or teams (SGT1…)', load: 'Load', setMine: 'Set as mine',
     setMineTip: 'When viewing other people\'s teams, generals and tactics you don\'t have will be marked', copyRoster: 'Copy link to this roster',
     tabHeroes: 'Generals', tabTactics: 'Tactics', tabTeams: 'Teams', modeShare: 'Roster & Teams', modeData: 'Game Data', tabCodexHeroes: 'General Codex', tabCodexTactics: 'Tactic Encyclopedia',
@@ -1774,6 +1810,11 @@ const I18N = {
     gcOne: 'Recruit x1', gcFive: 'Recruit x5', gcReset: 'Reset', gcSimStart: 'Press "Recruit x1" or "Recruit x5" to start.',
     gcSimDraws: 'Draws', gcSimSpent: 'Spent', gcSimEvery: '1 per {n} draws', gcBothGot: 'Both featured items obtained',
     gcNew: 'New', gcSimSsr: 'SSRs obtained', gcSimAt: 'Draw {n}', gcSimGap: '{n} since last', gcPity: 'Guaranteed',
+    tabStrat: 'Alliance Strategy', stNote: 'Effects, targets and unlock conditions of each strategy, plus the execution time, preparation time and cost, and the donations and alliance resources needed to upgrade at every level. Move the level slider to see each level.',
+    stRepeat: 'Execution interval', stRepEnemy: 'Same enemy target: {t}', stRepSelf: 'Own targets: {t}',
+    stDonateN: '{n} donations', stPerDonate: 'each donation: {res}, earns {rw}', stUpCost: 'Upgrade Cost', stMax: 'Already at max level.', stEach: '{n} each',
+    stEachNote: '"each" means {res}, that amount of each.', stAllNote: 'Tap a row to switch to that level. Values that changed from the previous level are in gold.',
+    stReserveNote: 'Storage Cap is how many prepared uses can be stocked; the cost is the alliance resources to raise it to the next level.', stGuildLv: 'Alliance Level',
     tabEagle: 'War Eagles', eagleLv: 'War Eagle Lv.', eagleSkillQ: 'Skill quality', eagleAttrLv: 'Attribute Lv.{n}', eagleExp: 'Level-up EXP',
     eagleSkillNote: 'A trained eagle gets one of these two skills at random. The skill is enhanced every 10 levels.',
     eagleBaseNote: 'Applies to every general in the troop. UR when the skill and all three random attributes are SSR; otherwise the same quality as the skill.',
@@ -1834,7 +1875,7 @@ const I18N = {
     opens: 'Mở khóa', viewCost: 'Chi phí nâng cấp', viewFx: 'Hiệu quả', canBuild: 'Có thể xây', fxNote: 'Hiệu quả là giá trị sau khi lên cấp đó; màu vàng là giá trị thay đổi ở cấp đó.',
     expTo: 'Lên cấp này', expCum: 'Cộng dồn từ cấp 1', troopCap: 'Lãnh quân', palaceNeed: 'Cấp {b} cần', expNeed: 'Kinh nghiệm cần',
     expNote: 'Kinh nghiệm lấy từ dữ liệu game; giới hạn cấp tướng phụ thuộc cấp {b}.',
-    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, Chiến Ưng, thủ quân và thưởng mục tiêu dã ngoại, tỷ lệ chiêu mộ, chi phí nâng cấp công trình, kinh nghiệm tướng.',
+    title: 'Công cụ Tam Quốc Chí: Vương Chiến', sub: 'Chia sẻ & Đội hình: dán mã từ công cụ xuất để xem tướng và chiến pháp của bạn hoặc bạn bè, xếp đội rồi chia sẻ liên kết. Dữ liệu game: đồ giám tướng và chiến pháp, đội hình gợi ý chính thức, Chiến Ưng, thủ quân và thưởng mục tiêu dã ngoại, tỷ lệ chiêu mộ, Mưu Lược Bang, chi phí nâng cấp công trình, kinh nghiệm tướng.',
     codePh: 'Dán mã chia sẻ: tướng & chiến pháp (SG…) hoặc đội hình (SGT1…)', load: 'Tải', setMine: 'Đặt là của tôi',
     setMineTip: 'Khi xem đội hình của người khác, tướng và chiến pháp bạn chưa có sẽ được đánh dấu', copyRoster: 'Sao chép liên kết',
     tabHeroes: 'Tướng', tabTactics: 'Chiến pháp', tabTeams: 'Đội hình', modeShare: 'Chia sẻ & Đội hình', modeData: 'Dữ liệu game', tabCodexHeroes: 'Đồ giám Tướng', tabCodexTactics: 'Đồ giám Chiến pháp',
@@ -1866,6 +1907,11 @@ const I18N = {
     gcOne: 'Chiêu mộ x1', gcFive: 'Chiêu mộ x5', gcReset: 'Đặt lại', gcSimStart: 'Bấm "Chiêu mộ x1" hoặc "Chiêu mộ x5" để bắt đầu.',
     gcSimDraws: 'Số lần', gcSimSpent: 'Đã tiêu', gcSimEvery: 'Trung bình {n} lần được 1', gcBothGot: 'Đã nhận đủ 2 mục kỳ này',
     gcNew: 'Mới', gcSimSsr: 'SSR đã nhận', gcSimAt: 'Lần {n}', gcSimGap: 'cách {n} lần', gcPity: 'Bảo hiểm',
+    tabStrat: 'Mưu Lược Bang', stNote: 'Hiệu quả, đối tượng, điều kiện mở khóa của từng mưu lược, cùng thời gian thực thi, thời gian và tiêu hao chuẩn bị, lượt quyên góp và tài nguyên Bang cần để nâng cấp ở mỗi cấp. Kéo thanh cấp để xem từng cấp.',
+    stRepeat: 'Giãn cách thi triển', stRepEnemy: 'Cùng mục tiêu địch: {t}', stRepSelf: 'Mục tiêu phe ta: {t}',
+    stDonateN: '{n} lượt', stPerDonate: 'mỗi lượt quyên góp {res}, nhận {rw}', stUpCost: 'Chi phí nâng cấp', stMax: 'Đã đạt cấp tối đa.', stEach: 'mỗi loại {n}',
+    stEachNote: '"mỗi loại" là {res}, mỗi loại số lượng đó.', stAllNote: 'Nhấn một hàng để chuyển sang cấp đó. Giá trị khác cấp trước được tô màu vàng.',
+    stReserveNote: 'Giới hạn dự trữ là số lần mưu lược đã chuẩn bị có thể tích trữ; chi phí là tài nguyên Bang để nâng lên cấp tiếp theo.', stGuildLv: 'Cấp Bang',
     tabEagle: 'Chiến Ưng', eagleLv: 'Cấp Chiến Ưng', eagleSkillQ: 'Phẩm chất kỹ năng', eagleAttrLv: 'Cấp thuộc tính {n}', eagleExp: 'Kinh nghiệm thăng cấp',
     eagleSkillNote: 'Sau khi Huấn Ưng, nhận ngẫu nhiên 1 trong 2 kỹ năng này; kỹ năng được cường hóa mỗi 10 cấp.',
     eagleBaseNote: 'Áp dụng cho mọi tướng trong đội. Là UR khi kỹ năng và cả 3 thuộc tính ngẫu nhiên đều SSR; nếu không thì cùng phẩm chất với kỹ năng.',
@@ -1928,6 +1974,8 @@ const state = {
   npc: { k: 'grid', lv: {} },
   // 抽卡機率：pool 0 = 第一個（最新的限定卡池）；ssr、wish、item、res 存輸入框的原字（null = 預設值）
   gacha: { pool: 0, tgt: '', cur: 0, goal: 1, ssr: null, wish: null, got: [0, 0], item: null, res: null },
+  // 同盟謀略：id 0 = 第一個；lv 記各謀略看到第幾級
+  strat: { id: 0, lv: {} },
   bld: { id: (C.buildings && C.buildings[0] && C.buildings[0].id) || 0, from: null, to: null },
   exp: { from: 1, to: null },
 };
@@ -2772,6 +2820,101 @@ function gcSimRun(n) {
   renderGcSim(true);
 }
 
+// ---------- 同盟謀略 ----------
+// 資料見 build_web.strategy_data。說明裡的 {0} 是該等級的效果值（時間或數量）；
+// 時間照遊戲 TimeUtil.GetHourOrMinuteString(秒, true, true)：有小時就不寫秒，不到 1 小時才寫「分秒」。
+const SG = C.strat;
+const ST = (k) => txt(SG.txt[k]);
+function stTime(sec) {
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const f = (k, a, b) => ST(k).replace('{0}', a).replace('{1}', b);
+  if (h) return m ? f('tHM', h, m) : f('tH', h);
+  if (m) return s ? f('tMS', m, s) : f('tM', m);
+  return f('tS', s);
+}
+const stRes = (id) => txt(SG.resn[id]) || ('#' + id);
+const stSep = () => lang.startsWith('zh') ? '、' : ', ';
+const stSame = (lst) => lst.length > 1 && lst.every(x => x[1] === lst[0][1]);
+// 資源清單；數量都一樣時寫成「同盟糧食、同盟木材、同盟石料 各 960,000」，short 只寫「各 960,000」（表格下面另有說明）
+function stResList(lst, short) {
+  if (stSame(lst)) return (short ? '' : lst.map(x => stRes(x[0])).join(stSep()) + ' ') + t('stEach', { n: fmtN(lst[0][1]) });
+  return lst.map(x => stRes(x[0]) + ' ' + fmtN(x[1])).join(stSep());
+}
+const stVal = (x, v) => x.vt === 't' ? stTime(v) : fmtN(v);
+const stCur = () => SG.list.find(x => x.id === state.strat.id) || SG.list[0];
+const stLv = (x) => Math.min(Math.max(state.strat.lv[x.id] || 1, 1), x.lv.length);
+function renderStrat() {
+  if (!SG) return;
+  const x = stCur(), lv = stLv(x);
+  state.strat.id = x.id;
+  // 同盟等級 → 可同時籌備幾個，數量一樣的等級併成一段
+  const seg = [];
+  for (const [g, n] of SG.prepMax) { const l = seg[seg.length - 1]; if (l && l.n === n) l.b = g; else seg.push({ a: g, b: g, n }); }
+  $('stratBody').innerHTML = `<div class="data-head"><h2>${esc(t('tabStrat'))}</h2><div class="dt-sub">${esc(t('stNote'))}</div></div>
+    <div class="eg-kinds st-kinds" role="group" aria-label="${esc(t('tabStrat'))}">${SG.list.map(s => `<button type="button" data-st-id="${s.id}" aria-pressed="${s.id === x.id}">
+      ${s.img ? `<img src="img/${s.img}" alt="">` : ''}<span>${esc(txt(s.n))}</span></button>`).join('')}</div>
+    <div class="eg-bar" id="stBar">
+      <div class="eg-bar-row">
+        <label>${esc(t('level'))} <input type="range" min="1" max="${x.lv.length}" value="${lv}" data-st="lv"> <b id="stVal">Lv.${lv}</b></label>
+      </div>
+      <nav class="eg-jump">${[['stInfo', ST('effect')], ['stUp', ST('upgrade')], ['stAll', t('npcAllLv')], ['stRes', ST('reserve')], ['stSys', ST('rule')]]
+        .map(([id, label]) => `<button type="button" data-st-jump="${id}">${esc(label)}</button>`).join('')}</nav>
+    </div>
+    <div id="stDyn"></div>
+    <h3 class="eg-h">${esc(ST('prepMax'))}</h3>
+    <div class="tbl-scroll st-tbl st-small"><table class="dt"><thead><tr><th class="l">${esc(t('stGuildLv'))}</th><th>${esc(ST('prepMax'))}</th></tr></thead><tbody>`
+    + seg.map(s => `<tr><td class="l">Lv.${s.a}${s.b > s.a ? '–' + s.b : ''}</td><td>${s.n}</td></tr>`).join('') + `</tbody></table></div>
+    <details class="eg-sys" id="stSys"><summary>${esc(ST('rule'))}</summary><div class="fm-desc">${egRich(ST('ruleDesc'))}</div></details>`;
+  renderStratDyn();
+}
+function renderStratDyn() {
+  const x = stCur(), lv = stLv(x), L = x.lv[lv - 1];
+  const unlock = [ST('unlockLv').replace('{0}', x.ulv)];
+  if (x.rank) unlock.push(ST('unlockRank').replace('{0}', x.rank[0]).replace('{1}', x.rank[1]));
+  const rep = [];
+  if (x.rep) rep.push(t('stRepEnemy', { t: stTime(x.rep) }));
+  if (x.srep) rep.push(t('stRepSelf', { t: stTime(x.srep) }));
+  const kpi = (label, val, small) => `<div class="kpi"><span class="kl">${esc(label)}</span><b>${esc(val)}</b>${small ? `<small>${esc(small)}</small>` : ''}</div>`;
+  let html = `<div class="st-head" id="stInfo">${x.img ? `<img src="img/${x.img}" alt="">` : ''}<h3 class="eg-h">${esc(txt(x.n))} <small>Lv.${lv}</small></h3></div>
+    <p class="fm-desc st-desc">${egRich(txt(x.d).replace('{0}', '{hl}' + stVal(x, L.v) + '{/}'))}</p>
+    <dl class="st-info">
+      <dt>${esc(ST('target'))}</dt><dd>${esc(txt(x.obj))}</dd>
+      <dt>${esc(ST('unlock'))}</dt><dd>${unlock.map(esc).join('<br>')}</dd>
+      ${rep.length ? `<dt>${esc(t('stRepeat'))}</dt><dd>${rep.map(esc).join('<br>')}</dd>` : ''}
+      ${x.pro ? `<dt>${esc(ST('counter'))}</dt><dd>${esc(txt(x.pro))}</dd>` : ''}
+    </dl>
+    <div class="total st-kpi">${kpi(ST('take'), stTime(L.take))}${kpi(ST('prep'), stTime(L.prep))}`
+    + kpi(ST('prepCost'), stResList(L.cost, true), stSame(L.cost) ? L.cost.map(c => stRes(c[0])).join(stSep()) : '') + '</div>';
+  // 升到下一級：成員捐獻滿 don 次後，盟主、副盟主消耗同盟資源升級
+  html += `<h3 class="eg-h" id="stUp">${esc(ST('upgrade'))} <small>${L.don ? `Lv.${lv} → Lv.${lv + 1}` : `Lv.${lv}`}</small></h3>`;
+  html += !L.don ? `<p class="dt-sub">${esc(t('stMax'))}</p>` : `<dl class="st-up">
+      <dt>${esc(ST('donate'))}</dt><dd>${esc(t('stDonateN', { n: fmtN(L.don) }))}${L.pr && L.rw ? ` <small>${esc(t('stPerDonate', {
+        res: stRes(L.pr[0]) + ' ' + fmtN(L.pr[1]), rw: stRes(L.rw[0]) + ' ' + fmtN(L.rw[1]) }))}</small>` : ''}</dd>
+      <dt>${esc(t('stUpCost'))}</dt><dd>${esc(stResList(L.up))}</dd></dl>`;
+  // 各等級一覽：效果、實施時間跟上一級不同的標金色；籌備時間、消耗各級都一樣時不另開欄
+  const js = (v) => JSON.stringify(v);
+  const vary = (k) => x.lv.some(y => js(y[k]) !== js(x.lv[0][k]));
+  const showPrep = vary('prep'), showCost = vary('cost');
+  let eachIds = null;
+  const each = (lst) => { if (stSame(lst)) eachIds = eachIds || lst.map(c => c[0]); return esc(stResList(lst, true)); };
+  const eachNote = () => eachIds ? `<p class="dt-sub">${esc(t('stEachNote', { res: eachIds.map(stRes).join(stSep()) }))}</p>` : '';
+  const cell = (y, i, k, s) => `<td${i && js(y[k]) !== js(x.lv[i - 1][k]) ? ' class="chg"' : ''}>${s}</td>`;
+  html += `<h3 class="eg-h" id="stAll">${esc(t('npcAllLv'))}</h3><p class="dt-sub">${esc(t('stAllNote'))}</p>
+    <div class="tbl-scroll st-tbl"><table class="dt"><thead><tr><th class="l">${esc(t('level'))}</th><th>${esc(ST('effect'))}</th><th>${esc(ST('take'))}</th>
+    ${showPrep ? `<th>${esc(ST('prep'))}</th>` : ''}${showCost ? `<th>${esc(ST('prepCost'))}</th>` : ''}<th>${esc(ST('donate'))}</th><th>${esc(t('stUpCost'))}</th></tr></thead><tbody>`
+    + x.lv.map((y, i) => `<tr class="${i + 1 === lv ? 'in' : ''}" data-st-lv="${i + 1}"><td class="l lv">Lv.${i + 1}</td>`
+      + cell(y, i, 'v', esc(stVal(x, y.v))) + cell(y, i, 'take', esc(stTime(y.take)))
+      + (showPrep ? cell(y, i, 'prep', esc(stTime(y.prep))) : '') + (showCost ? cell(y, i, 'cost', each(y.cost)) : '')
+      + `<td>${y.don ? fmtN(y.don) : '—'}</td><td>${y.up.length ? each(y.up) : '—'}</td></tr>`).join('')
+    + '</tbody></table></div>' + eachNote();
+  // 儲備上限：第 k 級可存幾次，升到下一級的消耗
+  eachIds = null;
+  html += `<h3 class="eg-h" id="stRes">${esc(ST('reserve'))}</h3><p class="dt-sub">${esc(t('stReserveNote'))}</p>
+    <div class="tbl-scroll st-tbl st-small"><table class="dt"><thead><tr><th class="l">${esc(ST('reserve'))}</th><th>${esc(t('stUpCost'))}</th></tr></thead><tbody>`
+    + x.res.map(([n, c]) => `<tr><td class="l">${fmtN(n)}</td><td>${c.length ? each(c) : '—'}</td></tr>`).join('') + '</tbody></table></div>' + eachNote();
+  $('stDyn').innerHTML = html;
+}
+
 // 兩大部分各有自己的分頁，切過去時回到那部分上次看的分頁
 const TABS = [...document.querySelectorAll('.tabs [role=tab]')];
 const modeOf = (tab) => TABS.find(b => b.dataset.tab === tab).dataset.mode;
@@ -3050,7 +3193,7 @@ function teamsText(url) {
   return lines.join('\n');
 }
 
-function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderEagle(); renderNpc(); renderGacha(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
+function renderAll() { applyLang(); renderHelp(); renderWho(); renderHeroes(); renderTactics(); renderRecs(); renderEagle(); renderNpc(); renderGacha(); renderStrat(); renderTeams(); renderBuildings(); renderHeroExp(); if ($('picker').open) renderPicker(); if ($('detail').open) renderDetail(); }
 
 // ---------- 主題切換（深／淺） ----------
 const THEME_KEY = 'sgroster.theme';
@@ -3179,6 +3322,26 @@ $('gachaBody').oninput = (e) => {
   state.gacha[k] = e.target.value;
   clearTimeout(gcTimer);
   gcTimer = setTimeout(renderGachaDyn, 150);
+};
+// 同盟謀略：換謀略整頁重畫；等級滑桿、點一覽表的一列只重畫中間（說明的展開狀態不變）
+$('stratBody').onclick = (e) => {
+  const j = e.target.closest('[data-st-jump]');
+  if (j) { const el = $(j.dataset.stJump); if (el.tagName === 'DETAILS') el.open = true; jumpTo(el, 'stBar'); return; }
+  const b = e.target.closest('[data-st-id]');
+  if (b) { state.strat.id = +b.dataset.stId; renderStrat(); return; }
+  const r = e.target.closest('[data-st-lv]');
+  if (!r) return;
+  state.strat.lv[state.strat.id] = +r.dataset.stLv;
+  $('stratBody').querySelector('[data-st=lv]').value = r.dataset.stLv;
+  $('stVal').textContent = 'Lv.' + r.dataset.stLv;
+  renderStratDyn();
+  jumpTo($('stInfo'), 'stBar');
+};
+$('stratBody').oninput = (e) => {
+  if (e.target.dataset.st !== 'lv') return;
+  state.strat.lv[state.strat.id] = +e.target.value;
+  $('stVal').textContent = 'Lv.' + e.target.value;
+  renderStratDyn();
 };
 // 模擬抽卡：按鈕重畫後把焦點放回同一顆（鍵盤連按）；抽到的武將、戰法點了開詳細資料
 $('gachaBody').onclick = (e) => {
