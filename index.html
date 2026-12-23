@@ -1209,6 +1209,14 @@ table.dt td.chg { color: var(--gold); font-weight: 700; }
 .eg-jump button { flex: none; padding: 2px 10px; font-size: 12px; border-radius: 999px; color: var(--muted); background: var(--panel-2); }
 .eg-jump button:hover { color: var(--gold); border-color: var(--gold); }
 .eg-qpick { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* 放歸返還試算 */
+.eg-ret-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 10px 0 12px; font-size: 13px; }
+.eg-ret-ctl label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; color: var(--ink-soft); font-weight: 500; max-width: 100%; }
+.eg-ret-ctl input[type=range] { width: 180px; max-width: 100%; accent-color: var(--gold); cursor: pointer; }
+.eg-ret-ctl b { color: var(--gold); }
+.eg-ret-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-bottom: 12px; }
+.eg-ret-items .kpi small { display: block; margin-top: 2px; }
+#egRet tr[data-egr-pts] { cursor: pointer; }
 .eg-qpick .flabel { font-size: 13px; color: var(--ink-soft); font-weight: 500; }
 .eg-h { font-family: var(--font-display); font-size: 17px; margin: 22px 0 2px; }
 .eg-h small { font-family: inherit; font-size: 12.5px; font-weight: 500; color: var(--muted); margin-left: 6px; }
@@ -1650,6 +1658,10 @@ const I18N = {
     eagleRandNote: '每組隨機得到一條，同類屬性不重複；戰鷹 {l} 級時各提升一次。點屬性名稱看說明。',
     eagleScoreNote: '技能分數加上三條隨機屬性的分數，照門檻決定基礎屬性的品質。',
     eagleCapNote: '戰鷹等級上限一開始是 {n} 級，要在修學所研究才能提高；技能等級上限看戰鷹等級。',
+    // 放歸返還試算：「放歸獲得」「鷹哨返還（返還比例{0}）」、道具名、科技名取自遊戲文字表（catalog 的 eagle）
+    egRetNote: '放歸戰鷹時拿回的材料，照上面的戰鷹等級、技能等級和下面選的基礎屬性品質、放歸返還研究算。返璞的返還比例跟放歸一樣。',
+    egRetSci: '放歸返還研究', egRetNone: '沒有研究', egRetRate: '返還比例', egRetFixed: '固定獲得',
+    egRetFrom: 'Lv.{lv} 共用了 {n}', egRetTblNote: '照戰鷹 Lv.{lv}、技能 Lv.{slv} 算；點一列換成那個研究進度。放歸返還要一級一級升，壹升滿才能升貳。',
     needRoster: '還沒載入武將戰法字串。照上面的說明匯出後貼進來，這裡就會列出持有的武將、戰法；全部武將、戰法在「遊戲資料」的圖鑑。',
     all: '全部', wei: '魏', shu: '蜀', wu: '吳', qun: '群', allQuality: '全部品質', q4: 'SSR', q3: 'SR', allTypes: '全部類型',
     ownedOnly: '只看擁有', showAll: '也列出沒有的', noImage: '沒有圖',
@@ -1755,6 +1767,9 @@ const I18N = {
     eagleRandNote: '每组随机获得一条，同类属性不重复；战鹰 {l} 级时各提升一次。点属性名称看说明。',
     eagleScoreNote: '技能分数加上三条随机属性的分数，按门槛决定基础属性的品质。',
     eagleCapNote: '战鹰等级上限一开始是 {n} 级，要在修学所研究才能提高；技能等级上限看战鹰等级。',
+    egRetNote: '放归战鹰时拿回的材料，按上面的战鹰等级、技能等级和下面选的基础属性品质、放归返还研究计算。返璞的返还比例跟放归一样。',
+    egRetSci: '放归返还研究', egRetNone: '没有研究', egRetRate: '返还比例', egRetFixed: '固定获得',
+    egRetFrom: 'Lv.{lv} 共用了 {n}', egRetTblNote: '按战鹰 Lv.{lv}、技能 Lv.{slv} 计算；点一行换成那个研究进度。放归返还要一级一级升，壹升满才能升贰。',
     needRoster: '还没载入武将战法字符串。按上面的说明导出后粘贴进来，这里就会列出拥有的武将、战法；全部武将、战法在「游戏资料」的图鉴。',
     all: '全部', wei: '魏', shu: '蜀', wu: '吴', qun: '群', allQuality: '全部品质', q4: 'SSR', q3: 'SR', allTypes: '全部类型',
     ownedOnly: '只看拥有', showAll: '也列出没有的', noImage: '没有图',
@@ -1859,6 +1874,9 @@ const I18N = {
     eagleRandNote: 'One random attribute from each group, with no duplicate types. All of them improve at War Eagle Lv.{l}. Tap an attribute name for details.',
     eagleScoreNote: 'Skill score plus the scores of the three random attributes; the thresholds decide the base attribute quality.',
     eagleCapNote: 'The War Eagle level cap starts at {n} and is raised by research at the Academy. The skill level cap depends on the War Eagle level.',
+    egRetNote: 'Materials you get back when releasing a War Eagle, based on the War Eagle level and skill level above, plus the base attribute quality and Release Refund research chosen below. Resetting an eagle refunds at the same rate.',
+    egRetSci: 'Release Refund research', egRetNone: 'None', egRetRate: 'Refund rate', egRetFixed: 'Always received',
+    egRetFrom: '{n} used up to Lv.{lv}', egRetTblNote: 'For War Eagle Lv.{lv} and skill Lv.{slv}. Click a row to use that research progress. Release Refund research goes in order: finish 1 before 2.',
     needRoster: 'No roster loaded. Export one as described above and paste it here to list the generals and tactics it owns. Every general and tactic is in the codex under Game Data.',
     all: 'All', wei: 'Wei', shu: 'Shu', wu: 'Wu', qun: 'Neutral', allQuality: 'All quality', q4: 'SSR', q3: 'SR', allTypes: 'All types',
     ownedOnly: 'Owned only', showAll: 'Show all', noImage: 'No image',
@@ -1963,6 +1981,9 @@ const I18N = {
     eagleRandNote: 'Mỗi nhóm nhận ngẫu nhiên 1 dòng, thuộc tính cùng loại không trùng lặp; tăng mỗi khi Chiến Ưng đạt cấp {l}. Nhấn vào tên thuộc tính để xem giải thích.',
     eagleScoreNote: 'Điểm kỹ năng cộng điểm 3 thuộc tính ngẫu nhiên; đạt ngưỡng sẽ quyết định phẩm chất thuộc tính cơ bản.',
     eagleCapNote: 'Giới hạn cấp Chiến Ưng ban đầu là {n}, nâng bằng nghiên cứu ở Tu Học Sở; giới hạn cấp kỹ năng tùy cấp Chiến Ưng.',
+    egRetNote: 'Nguyên liệu nhận lại khi thả Chiến Ưng, tính theo cấp Chiến Ưng, cấp kỹ năng ở trên cùng phẩm chất thuộc tính cơ bản và nghiên cứu hoàn trả chọn bên dưới. Phản Phác hoàn trả cùng tỷ lệ với thả.',
+    egRetSci: 'Nghiên cứu hoàn trả', egRetNone: 'Chưa nghiên cứu', egRetRate: 'Tỷ lệ hoàn trả', egRetFixed: 'Luôn nhận',
+    egRetFrom: 'Đã dùng {n} đến Lv.{lv}', egRetTblNote: 'Tính cho Chiến Ưng Lv.{lv}, kỹ năng Lv.{slv}; bấm một hàng để chọn tiến độ nghiên cứu đó. Nghiên cứu hoàn trả phải lên lần lượt: xong I mới lên II.',
     needRoster: 'Chưa tải mã. Xuất mã theo hướng dẫn ở trên rồi dán vào đây để xem tướng và chiến pháp đang có. Toàn bộ tướng và chiến pháp nằm trong đồ giám ở mục Dữ liệu game.',
     all: 'Tất cả', wei: 'Ngụy', shu: 'Thục', wu: 'Ngô', qun: 'Quần', allQuality: 'Mọi phẩm chất', q4: 'SSR', q3: 'SR', allTypes: 'Mọi loại',
     ownedOnly: 'Chỉ đã có', showAll: 'Hiện tất cả', noImage: 'Không có ảnh',
@@ -2022,7 +2043,7 @@ const state = {
   heroFilter: { f: 'all', q: 0, st: 0, owned: true },
   tacFilter: { type: 'all', q: 0, owned: true },
   dheroFilter: { f: 'all', q: 0, st: 0 }, dtacFilter: { type: 'all', q: 0 }, recFilter: { st: 0, hero: 0, own: false },
-  eagle: { kind: 0, lv: 40, q: 4, slv: 20 },
+  eagle: { kind: 0, lv: 40, q: 4, slv: 20, rq: 4, rp: Math.max(0, +load('sgroster.eagleRet') || 0) },   // rq 放歸試算的基礎屬性品質、rp 已升的放歸返還級數（記在瀏覽器）
   npc: { k: 'grid', lv: {} },
   // 抽卡機率：pool 0 = 第一個（最新的限定卡池）；ssr、wish、item、res 存輸入框的原字（null = 預設值）
   gacha: { pool: 0, tgt: '', cur: 0, goal: 1, ssr: null, wish: null, got: [0, 0], item: null, res: null },
@@ -2529,10 +2550,16 @@ function renderEagle() {
         <span class="eg-qpick"><span class="flabel">${esc(t('eagleSkillQ'))}</span><span class="seg" role="group">${[1, 2, 3, 4].map(q =>
           `<button type="button" data-eg-q="${q}" aria-pressed="${q === s.q}">${eqTag(q)}</button>`).join('')}</span></span>
       </div>
-      <nav class="eg-jump">${[['egSkill', ET('skill')], ['egBase', ET('base')], ['egRand', ET('rand')], ['egScore', ET('score')], ['egExp', t('eagleExp')], ['egSys', ET('sys')]]
+      <nav class="eg-jump">${[['egSkill', ET('skill')], ['egBase', ET('base')], ['egRand', ET('rand')], ['egScore', ET('score')], ['egExp', t('eagleExp')], ['egRet', ET('releaseGet')], ['egSys', ET('sys')]]
         .map(([id, label]) => `<button type="button" data-eg-jump="${id}">${esc(label)}</button>`).join('')}</nav>
     </div>
     <div id="egDyn"></div>
+    ${E.ret ? `<section id="egRet"><h3 class="eg-h">${esc(ET('releaseGet'))}</h3><p class="dt-sub">${esc(t('egRetNote'))}</p>
+      <div class="eg-ret-ctl">
+        <span class="eg-qpick"><span class="flabel">${esc(ET('base'))}</span><span class="seg" role="group">${[1, 2, 3, 4, 5].map(q =>
+          `<button type="button" data-eg-rq="${q}" aria-pressed="${q === s.rq}">${eqTag(q)}</button>`).join('')}</span></span>
+        <label>${esc(t('egRetSci'))} <input type="range" min="0" max="${E.ret.sci.reduce((a, x) => a + x.v.length, 0)}" value="${s.rp}" data-egr="rp"> <b id="egRetPts"></b></label>
+      </div><div id="egRetOut"></div></section>` : ''}
     <details class="eg-sys" id="egSys"><summary>${esc(ET('sys'))}</summary><div class="fm-desc">${egRich(ET('sysDesc'))}</div></details>`;
   renderEagleDyn();
 }
@@ -2580,6 +2607,49 @@ function renderEagleDyn() {
     + E.skillExp.map(([v, lim], i) => `<tr class="${i + 1 === s.slv ? 'in' : ''}"><td class="l lv">Lv.${i + 1}</td><td>${v ? fmtN(v) : '<span class="zero">—</span>'}</td><td>${fmtN(cs[i])}</td><td>Lv.${lim}</td></tr>`).join('')
     + '</tbody></table></div></div>';
   $('egDyn').innerHTML = html;
+  renderEagleRet();
+}
+// 放歸返還試算（build_web.eagle_data 的 ret，照遊戲 EagleHelper.GetEagleDecomposeRes）：
+// 放歸返還科技是一條線（壹升滿才能升貳），所以用「已升的總級數」換算各科技的等級，各科技取目前等級的加成。
+function eagleRetRate(pts) {
+  const R = C.eagle.ret;
+  let left = pts, add = 0, last = null;
+  for (const x of R.sci) {
+    const lv = Math.min(left, x.v.length);
+    if (lv > 0) { add += x.v[lv - 1]; last = { x, lv }; }
+    left -= lv;
+  }
+  return { lv: R.base + add, sk: R.skillBase + add, last };
+}
+const pctBp = (bp) => +(bp / 100).toFixed(2) + '%';
+function renderEagleRet() {
+  const E = C.eagle, R = E.ret, s = state.eagle;
+  if (!R || !$('egRetOut')) return;
+  const sum = (arr, n) => arr.slice(0, n).reduce((a, v) => a + v, 0);
+  const lvExp = sum(E.exp, s.lv), skExp = sum(E.skillExp.map(x => x[0]), s.slv);
+  const item = (id) => txt(R.items[id]);
+  const calc = (pts) => { const r = eagleRetRate(pts); return { r, w: Math.floor(lvExp * r.lv / 10000), b: Math.floor(skExp * r.sk / 10000) }; };
+  const cur = calc(s.rp);
+  $('egRetPts').textContent = cur.r.last ? `${txt(cur.r.last.x.n)} Lv.${cur.r.last.lv}` : t('egRetNone');
+  const fmtRet = (k, bp) => (ET(k) || '').replace('{0}', pctBp(bp));
+  let html = `<div class="eg-ret-items">
+    <div class="kpi time"><span class="kl">${esc(fmtRet('retLv', cur.r.lv))}</span><b>${esc(item(2501))} ×${fmtN(cur.w)}</b>
+      <small>${esc(t('egRetFrom', { lv: s.lv, n: fmtN(lvExp) }))}</small></div>
+    <div class="kpi time"><span class="kl">${esc(fmtRet('retSkill', cur.r.sk))}</span><b>${esc(item(2502))} ×${fmtN(cur.b)}</b>
+      <small>${esc(t('egRetFrom', { lv: s.slv, n: fmtN(skExp) }))}</small></div>
+    ${(R.fixed[s.rq] || []).map(([id, n]) => `<div class="kpi"><span class="kl">${esc(t('egRetFixed'))} ${eqTag(s.rq)}</span><b>${esc(item(id))} ×${fmtN(n)}</b></div>`).join('')}
+  </div>`;
+  // 各科技升滿時的返還（目前的級數不在這幾列時插進去）
+  let acc = 0;
+  const rows = [{ pts: 0, label: t('egRetNone') }, ...R.sci.map(x => ({ pts: (acc += x.v.length), label: `${txt(x.n)} Lv.${x.v.length}` }))];
+  if (!rows.some(r => r.pts === s.rp)) rows.push({ pts: s.rp, label: $('egRetPts').textContent });
+  rows.sort((a, b) => a.pts - b.pts);
+  html += `<div class="tbl-scroll eg-tbl"><table class="dt"><thead><tr><th class="l">${esc(t('egRetSci'))}</th><th>${esc(t('egRetRate'))}</th>
+    <th>${esc(item(2501))}</th><th>${esc(item(2502))}</th></tr></thead><tbody>`
+    + rows.map(r => { const c = calc(r.pts); return `<tr class="${r.pts === s.rp ? 'in' : ''}" data-egr-pts="${r.pts}"><td class="l">${esc(r.label)}</td>
+      <td>${pctBp(c.r.lv)}</td><td>${fmtN(c.w)}</td><td>${fmtN(c.b)}</td></tr>`; }).join('')
+    + `</tbody></table></div><p class="dt-sub">${esc(t('egRetTblNote', { lv: s.lv, slv: s.slv }))}</p>`;
+  $('egRetOut').innerHTML = html;
 }
 
 // ---------- 野外目標（資源地守軍、山賊、山賊營寨、羌族部落） ----------
@@ -3385,6 +3455,13 @@ $('eagleBody').onclick = (e) => {
     window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - $('egBar').offsetHeight - 10, behavior: 'smooth' });
     return;
   }
+  const rq = e.target.closest('[data-eg-rq]'), rr = e.target.closest('[data-egr-pts]');
+  if (rq || rr) {
+    if (rq) { state.eagle.rq = +rq.dataset.egRq; for (const x of $('eagleBody').querySelectorAll('[data-eg-rq]')) x.setAttribute('aria-pressed', x === rq); }
+    else { state.eagle.rp = +rr.dataset.egrPts; $('eagleBody').querySelector('[data-egr=rp]').value = state.eagle.rp; store('sgroster.eagleRet', state.eagle.rp); }
+    renderEagleRet();
+    return;
+  }
   const b = e.target.closest('[data-eg-kind],[data-eg-q]');
   if (!b) return;
   if (b.dataset.egKind) state.eagle.kind = +b.dataset.egKind; else state.eagle.q = +b.dataset.egQ;
@@ -3464,6 +3541,7 @@ $('gachaBody').onkeydown = (e) => {
   if (tl && e.target === tl) { e.preventDefault(); openDetail(tl.dataset.k, +tl.dataset.id); }
 };
 $('eagleBody').oninput = (e) => {
+  if (e.target.dataset.egr === 'rp') { state.eagle.rp = +e.target.value; store('sgroster.eagleRet', state.eagle.rp); renderEagleRet(); return; }
   const k = e.target.dataset.eg;
   if (!k) return;
   state.eagle[k] = +e.target.value;
