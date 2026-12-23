@@ -663,6 +663,29 @@ img.st { width: 16px; height: 16px; vertical-align: -3px; background: #332d25; b
 .rec-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 .rec .tac-btn { cursor: pointer; }
 .dt-recs { margin-top: 12px; }
+/* 還沒開放：卡片右下角的開放日期（預計）或「未開放」（還沒排定） */
+.tile .rv {
+  position: absolute; right: 5px; bottom: 5px; z-index: 2;
+  font-size: 10.5px; font-weight: 700; line-height: 1.6; padding: 0 6px; border-radius: 5px;
+  color: var(--gold-ink); background: var(--gold); white-space: nowrap;
+}
+.tile .rv.tbd { color: #fff; background: rgba(16, 13, 10, .74); border: 1px solid rgba(255, 255, 255, .24); }
+.tag.rv-soon { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
+.tag.nd { border-style: dashed; }
+/* 戰法：推薦武將、出現的卡池 */
+.dt-src { margin-top: 14px; }
+.dt-src h4 { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; }
+.dt-src .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.dt-src .chips .tag { font-weight: 500; }
+.dt-src button.tag { cursor: pointer; font: inherit; font-size: 12px; }
+.dt-src button.tag:hover { border-color: var(--gold); color: var(--gold); }
+.dt-src .tag .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.dt-src .dot.f-wei { background: var(--f-wei); } .dt-src .dot.f-shu { background: var(--f-shu); }
+.dt-src .dot.f-wu { background: var(--f-wu); } .dt-src .dot.f-qun { background: var(--f-qun); }
+.dt-src .tag b { font-size: 10.5px; color: var(--gold); }
+.dt-src .dt-sub { margin: 6px 0 0; font-size: 12px; }
+.dt-src .pool-feat { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+.dt-src .pool-feat .dt-sub { margin: 0 0 0 2px; }
 
 /* 彈出視窗 */
 dialog {
@@ -1630,6 +1653,14 @@ const I18N = {
     needRoster: '還沒載入武將戰法字串。照上面的說明匯出後貼進來，這裡就會列出持有的武將、戰法；全部武將、戰法在「遊戲資料」的圖鑑。',
     all: '全部', wei: '魏', shu: '蜀', wu: '吳', qun: '群', allQuality: '全部品質', q4: 'SSR', q3: 'SR', allTypes: '全部類型',
     ownedOnly: '只看擁有', showAll: '也列出沒有的', noImage: '沒有圖',
+    // 開放日期（遊戲設定的 RevealTime，東南亞版）、還沒公開的武將戰法；「當期」沿用抽卡分頁的 gcFeatured
+    noData: '尚無資料', noDataNote: '遊戲已經放進設定，但還沒有名字或圖片，先寫編號。',
+    rvTileSoon: '{d} 開放', rvTileTbd: '未開放', rvSoon: '預計 {d} 開放', rvTbd: '尚未排定開放日期', rvOpen: '{d} 開放',
+    rvOther: '其他地區 {d} 開放。', rvNote: '開放日期取自遊戲設定（東南亞版），之後改版可能調整。',
+    featHero: '當期武將',
+    tacPools: '出現的卡池', poolSr: '每個卡池都可能抽到（SR）。', poolNone: '目前沒有卡池抽得到。',
+    poolNote: '遊戲設定裡放了這個戰法的卡池，包括已經結束、還沒開的，同名的合在一起。',
+    poolNoteFeat: '遊戲設定裡放了這個戰法的卡池，包括已經結束、還沒開的，同名的合在一起。標「當期」的是當過那個限定卡池的當期戰法，後面是同一期的當期武將。',
     noHeroes: '沒有符合的武將', noTactics: '沒有符合的戰法', noMatch: '沒有符合的項目',
     viewing: '正在看：', mineWord: '我的', othersWord: '別人的', counts: '武將 {h} 名、戰法 {t} 個',
     nothingLoaded: '還沒載入武將戰法字串。', mineCounts: '我的：武將 {h}、戰法 {t}',
@@ -1727,6 +1758,13 @@ const I18N = {
     needRoster: '还没载入武将战法字符串。按上面的说明导出后粘贴进来，这里就会列出拥有的武将、战法；全部武将、战法在「游戏资料」的图鉴。',
     all: '全部', wei: '魏', shu: '蜀', wu: '吴', qun: '群', allQuality: '全部品质', q4: 'SSR', q3: 'SR', allTypes: '全部类型',
     ownedOnly: '只看拥有', showAll: '也列出没有的', noImage: '没有图',
+    noData: '尚无资料', noDataNote: '游戏已经放进设置，但还没有名字或图片，先写编号。',
+    rvTileSoon: '{d} 开放', rvTileTbd: '未开放', rvSoon: '预计 {d} 开放', rvTbd: '尚未排定开放日期', rvOpen: '{d} 开放',
+    rvOther: '其他地区 {d} 开放。', rvNote: '开放日期取自游戏设置（东南亚版），之后更新可能调整。',
+    featHero: '当期武将',
+    tacPools: '出现的卡池', poolSr: '每个卡池都可能抽到（SR）。', poolNone: '目前没有卡池抽得到。',
+    poolNote: '游戏设置里放了这个战法的卡池，包括已经结束、还没开的，同名的合在一起。',
+    poolNoteFeat: '游戏设置里放了这个战法的卡池，包括已经结束、还没开的，同名的合在一起。标“当期”的是当过那个限定卡池的当期战法，后面是同一期的当期武将。',
     noHeroes: '没有符合的武将', noTactics: '没有符合的战法', noMatch: '没有符合的项目',
     viewing: '正在看：', mineWord: '我的', othersWord: '别人的', counts: '武将 {h} 名、战法 {t} 个',
     nothingLoaded: '还没载入武将战法字符串。', mineCounts: '我的：武将 {h}、战法 {t}',
@@ -1824,6 +1862,13 @@ const I18N = {
     needRoster: 'No roster loaded. Export one as described above and paste it here to list the generals and tactics it owns. Every general and tactic is in the codex under Game Data.',
     all: 'All', wei: 'Wei', shu: 'Shu', wu: 'Wu', qun: 'Neutral', allQuality: 'All quality', q4: 'SSR', q3: 'SR', allTypes: 'All types',
     ownedOnly: 'Owned only', showAll: 'Show all', noImage: 'No image',
+    noData: 'No data yet', noDataNote: 'Already in the game files but without a name or picture yet, so the ID is shown.',
+    rvTileSoon: 'Opens {d}', rvTileTbd: 'Coming Soon', rvSoon: 'Expected {d}', rvTbd: 'Release date not set', rvOpen: 'Released {d}',
+    rvOther: 'Other regions: released {d}.', rvNote: 'Release dates come from the game settings for the SEA server and may change in later updates.',
+    featHero: 'Featured general',
+    tacPools: 'Recruit pools', poolSr: 'Can be drawn from every pool (SR).', poolNone: 'Not in any recruit pool yet.',
+    poolNote: 'Pools in the game settings that include this tactic, including past and upcoming ones; pools with the same name are merged.',
+    poolNoteFeat: 'Pools in the game settings that include this tactic, including past and upcoming ones; pools with the same name are merged. "Featured" marks a limited pool where this was the featured tactic, followed by the featured general of the same pool.',
     noHeroes: 'No matching generals', noTactics: 'No matching tactics', noMatch: 'Nothing matches',
     viewing: 'Viewing: ', mineWord: 'my', othersWord: 'someone else\'s', counts: ' roster — {h} generals, {t} tactics',
     nothingLoaded: 'No roster loaded.', mineCounts: 'Mine: {h} generals, {t} tactics',
@@ -1921,6 +1966,13 @@ const I18N = {
     needRoster: 'Chưa tải mã. Xuất mã theo hướng dẫn ở trên rồi dán vào đây để xem tướng và chiến pháp đang có. Toàn bộ tướng và chiến pháp nằm trong đồ giám ở mục Dữ liệu game.',
     all: 'Tất cả', wei: 'Ngụy', shu: 'Thục', wu: 'Ngô', qun: 'Quần', allQuality: 'Mọi phẩm chất', q4: 'SSR', q3: 'SR', allTypes: 'Mọi loại',
     ownedOnly: 'Chỉ đã có', showAll: 'Hiện tất cả', noImage: 'Không có ảnh',
+    noData: 'Chưa có dữ liệu', noDataNote: 'Đã có trong dữ liệu game nhưng chưa có tên hoặc hình, tạm ghi mã số.',
+    rvTileSoon: 'Mở {d}', rvTileTbd: 'Sắp mở', rvSoon: 'Dự kiến mở {d}', rvTbd: 'Chưa có ngày mở', rvOpen: 'Mở ngày {d}',
+    rvOther: 'Khu vực khác đã mở ngày {d}.', rvNote: 'Ngày mở lấy từ cài đặt game (máy chủ Đông Nam Á), có thể thay đổi ở các bản cập nhật sau.',
+    featHero: 'Tướng kỳ này',
+    tacPools: 'Hồ thẻ có chiến pháp này', poolSr: 'Có thể nhận từ mọi hồ thẻ (SR).', poolNone: 'Hiện chưa có hồ thẻ nào.',
+    poolNote: 'Các hồ thẻ trong cài đặt game có chiến pháp này, gồm cả hồ đã kết thúc hoặc chưa mở; hồ cùng tên được gộp lại.',
+    poolNoteFeat: 'Các hồ thẻ trong cài đặt game có chiến pháp này, gồm cả hồ đã kết thúc hoặc chưa mở; hồ cùng tên được gộp lại. "Kỳ này" là hồ thẻ giới hạn từng có chiến pháp này làm chiến pháp kỳ này, kèm theo tướng kỳ này của cùng kỳ.',
     noHeroes: 'Không có tướng phù hợp', noTactics: 'Không có chiến pháp phù hợp', noMatch: 'Không có mục phù hợp',
     viewing: 'Đang xem: ', mineWord: 'của tôi', othersWord: 'của người khác', counts: ' — {h} tướng, {t} chiến pháp',
     nothingLoaded: 'Chưa tải mã.', mineCounts: 'Của tôi: {h} tướng, {t} chiến pháp',
@@ -2014,20 +2066,55 @@ function emblemHtml(h) {
   const l = (C.emblemLang || {})[lang] || 'en';
   return `<img class="em" src="img/emblem_${h.em}_${l}.png" alt="${esc(emName(h))}" title="${esc(emName(h))}">`;
 }
+// 開放日期：遊戲設定裡東南亞版的 RevealTime（伺服器時間 UTC+8），rv 是 [年, 月, 日, 時]，'u' 是還沒排定。
+// 日期到了算已開放，在瀏覽器裡跟現在時間比。
+const LOCALE = { 'zh-Hant': 'zh-TW', 'zh-Hans': 'zh-CN', en: 'en-US', vi: 'vi-VN' };
+const rvTime = (a) => Date.UTC(a[0], a[1] - 1, a[2], a[3] || 0) - (C.revealTz ?? 8) * 3600e3;
+function rvState(x) {
+  if (!x.rv) return null;
+  return x.rv === 'u' ? 'tbd' : rvTime(x.rv) > Date.now() ? 'soon' : 'open';
+}
+const rvFmt = (a, short) => new Date(Date.UTC(a[0], a[1] - 1, a[2])).toLocaleDateString(LOCALE[lang] || 'en-US',
+  short ? { month: 'numeric', day: 'numeric', timeZone: 'UTC' } : { year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'UTC' });
+function rvBadge(x) {
+  const s = rvState(x);
+  if (s === 'soon') return `<span class="rv">${esc(t('rvTileSoon', { d: rvFmt(x.rv, true) }))}</span>`;
+  if (s === 'tbd') return `<span class="rv tbd">${esc(t('rvTileTbd'))}</span>`;
+  return '';
+}
+// 詳細資料的標籤：還沒有資料、開放日期
+function rvTags(x) {
+  const s = rvState(x);
+  let h = x.nd ? `<span class="tag nd">${esc(t('noData'))}</span>` : '';
+  if (s === 'soon') h += `<span class="tag rv-soon">${esc(t('rvSoon', { d: rvFmt(x.rv) }))}</span>`;
+  else if (s === 'tbd') h += `<span class="tag">${esc(t('rvTbd'))}</span>`;
+  else if (s === 'open') h += `<span class="tag">${esc(t('rvOpen', { d: rvFmt(x.rv) }))}</span>`;
+  return h;
+}
+function rvNote(x) {
+  const s = rvState(x);
+  if (s !== 'soon' && s !== 'tbd' && !x.nd) return '';
+  const parts = [];
+  if (x.nd) parts.push(t('noDataNote'));
+  if (s === 'tbd' && x.ro) parts.push(t('rvOther', { d: rvFmt(x.ro) }));
+  if (s) parts.push(t('rvNote'));
+  return `<div class="dt-sub" style="margin-top:4px">${esc(parts.join(' '))}</div>`;
+}
+const noImg = (x) => `<div class="noimg">${t(x.nd ? 'noData' : 'noImage')}</div>`;
 function heroTile(h, own, extra = '', attrs = '', opts = {}) {
-  const img = h.img ? `<img src="img/${h.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
+  const img = h.img ? `<img src="img/${h.img}" alt="" loading="lazy">` : noImg(h);
   const title = nm(h) + (h.em ? ` (${emName(h)})` : '') + (h.st && h.st.length ? ' · ' + h.st.map(stName).join(' / ') : '');
   return `<div class="tile q${h.q} ${extra}" data-id="${h.id}" tabindex="0" ${attrs} title="${esc(title)}"><div class="portrait">${img}
     <span class="badge f-${esc(h.f)}">${esc(t(h.f))}</span>${emblemHtml(h)}${opts.grip || ''}
-    ${h.st && h.st.length ? `<span class="sts">${h.st.map(st => `<img src="img/s${st}.png" alt="">`).join('')}</span>` : ''}
+    ${h.st && h.st.length ? `<span class="sts">${h.st.map(st => `<img src="img/s${st}.png" alt="">`).join('')}</span>` : ''}${rvBadge(h)}
     ${opts.noInfo ? '' : `<button class="ib" data-info="hero:${h.id}" title="${esc(t('info'))}">i</button>`}
     </div><div class="info"><div class="name">${esc(nm(h))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
 }
 // 武將、戰法分頁的卡片點了就開詳細資料，不需要 i 鈕（noInfo）；選人視窗和配隊裡點卡片是選人，才要 i 鈕
 function tacTile(x, own, extra = '', opts = {}) {
-  const img = x.img ? `<img src="img/${x.img}" alt="" loading="lazy">` : `<div class="noimg">${t('noImage')}</div>`;
+  const img = x.img ? `<img src="img/${x.img}" alt="" loading="lazy">` : noImg(x);
   return `<div class="tile tac q${x.q} ${extra}" data-id="${x.id}" tabindex="0" title="${esc(nm(x) + ' — ' + sm(x))}"><div class="portrait">${img}
-    <span class="type">${esc(typeName(x.type))}</span>
+    <span class="type">${esc(typeName(x.type))}</span>${rvBadge(x)}
     ${opts.noInfo ? '' : `<button class="ib" data-info="tac:${x.id}" title="${esc(t('info'))}">i</button>`}
     </div><div class="info"><div class="name">${esc(nm(x))}</div><div class="meta">${metaHtml(own)}</div></div></div>`;
 }
@@ -3032,6 +3119,19 @@ function ownTag(own) {
   if (!(state.view || state.mine)) return '';
   return `<span class="tag ${own ? 'owned' : ''}">${own ? esc(t('ownedAs', { l: own.level, s: own.stars })) : esc(t('notOwned'))}</span>`;
 }
+// 戰法出現過的卡池（同名的合在一起）。pl 每項 = [卡池名稱索引, 當期時搭配的當期武將...]：
+// 當過限定卡池當期戰法的排前面，各列一行，後面是同一期的當期武將（點了開武將）；其他卡池排成一排
+function tacSources(x) {
+  const pn = (i) => { const n = C.tpools[i]; return n[lang] || n['zh-Hans']; };
+  const pl = x.pl || [];
+  const feat = pl.filter(p => p.length > 1), rest = pl.filter(p => p.length === 1);
+  const heroBtn = (h) => `<button type="button" class="tag" data-info="hero:${h.id}"><i class="dot f-${esc(h.f)}"></i>${esc(nm(h))}</button>`;
+  let html = feat.map(([i, ...hs]) => `<div class="pool-feat"><span class="tag">${esc(pn(i))}<b>${esc(t('gcFeatured'))}</b></span>
+    <span class="dt-sub">${esc(t('featHero'))}</span>${hs.map(id => H[id]).filter(Boolean).map(heroBtn).join('')}</div>`).join('');
+  if (rest.length) html += `<div class="chips">${rest.map(([i]) => `<span class="tag">${esc(pn(i))}</span>`).join('')}</div>`;
+  if (!pl.length) html = `<div class="dt-sub">${esc(t(x.psr ? 'poolSr' : 'poolNone'))}</div>`;
+  return `<div class="dt-src"><h4>${esc(t('tacPools'))}</h4>${html}${pl.length ? `<p class="dt-sub">${esc(t(feat.length ? 'poolNoteFeat' : 'poolNote'))}</p>` : ''}</div>`;
+}
 function renderDetail() {
   const d = detailState;
   let html;
@@ -3040,7 +3140,8 @@ function renderDetail() {
     const recN = (C.recs || []).filter(r => r.h.some(s => s[0] === h.id)).length;
     html =`<div class="dt-head">${h.img ? `<img class="q${h.q}" src="img/${h.img}" alt="">` : ''}<div>
         <h2>${esc(nm(h))}${emblemHtml(h)}</h2>
-        <div class="dt-tags"><span class="tag f-${esc(h.f)}">${esc(t(h.f))}</span><span class="tag q${h.q}">${esc(t('q' + h.q))}</span>${h.em ? `<span class="tag">${esc(emName(h))}</span>` : ''}${ownTag(own)}</div>
+        <div class="dt-tags"><span class="tag f-${esc(h.f)}">${esc(t(h.f))}</span><span class="tag q${h.q}">${esc(t('q' + h.q))}</span>${h.em ? `<span class="tag">${esc(emName(h))}</span>` : ''}${rvTags(h)}${ownTag(own)}</div>
+        ${rvNote(h)}
         ${h.st && h.st.length ? `<div class="dt-sub" style="margin:4px 0">${esc(t('soldierType'))}${esc(t('colon'))}<span class="st-list">${
           h.st.map(st => `<span>${stIcon(st)} ${esc(stName(st))}</span>`).join('')}</span></div>` : ''}</div></div>
       <div class="ctrl top-ctrl"><label>${esc(t('heroLevel'))} <input type="range" min="1" max="100" value="${d.hlv}" data-ctl="hlv"> <b id="dtHlv"></b></label></div>
@@ -3057,9 +3158,10 @@ function renderDetail() {
     const x = T[d.id], own = ownedOf('tac', d.id);
     html = `<div class="dt-head">${x.img ? `<img class="q${x.q}" src="img/${x.img}" alt="">` : ''}<div>
         <h2>${esc(nm(x))}</h2>
-        <div class="dt-tags"><span class="tag">${esc(typeName(x.type))}</span><span class="tag q${x.q}">${esc(t('q' + x.q))}</span>${ownTag(own)}</div>
-        <div class="dt-sub" style="margin-top:4px">${esc(sm(x))}</div></div></div>
+        <div class="dt-tags"><span class="tag">${esc(typeName(x.type))}</span><span class="tag q${x.q}">${esc(t('q' + x.q))}</span>${rvTags(x)}${ownTag(own)}</div>
+        <div class="dt-sub" style="margin-top:4px">${esc(sm(x))}</div>${rvNote(x)}</div></div>
       ${skillBlock(d.id, t('tabTactics'), d.lv, d.star)}
+      ${tacSources(x)}
       <p class="dt-sub" style="margin:10px 0 0">${esc(t('previewNote'))}</p>`;
   }
   $('detailBody').innerHTML = html;
