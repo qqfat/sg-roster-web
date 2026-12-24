@@ -1283,6 +1283,28 @@ table.dt td.chg { color: var(--gold); font-weight: 700; }
 .kpi small { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .gc-tbl { max-width: 520px; max-height: 460px; }
 .gc-rate { margin-top: 12px; }
+.gc-sched { margin: 0 0 18px; }
+.gc-sched h3 { margin: 14px 0 6px; font-size: 15px; }
+.gs-list { display: grid; grid-template-columns: max-content max-content max-content 1fr; font-size: 13.5px; }
+.gs-row { display: contents; }
+.gs-row > * { display: flex; align-items: center; padding: 6px 14px 6px 0; border-bottom: 1px solid var(--line); }
+.gs-row.on .gs-date, .gs-row.on .gs-pool { color: var(--gold); }
+.gs-date { font-variant-numeric: tabular-nums; font-weight: 600; }
+.gs-st { font-size: 12px; color: var(--muted); }
+.gs-st.now { color: var(--gold); font-weight: 700; }
+.gs-items { flex-wrap: wrap; gap: 6px; padding-right: 0; }
+.gs-items button.tag { cursor: pointer; font: inherit; font-size: 12px; font-weight: 500; }
+.gs-items button.tag:hover { border-color: var(--gold); color: var(--gold); }
+.gs-items .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+.gs-items .dot.f-wei { background: var(--f-wei); } .gs-items .dot.f-shu { background: var(--f-shu); }
+.gs-items .dot.f-wu { background: var(--f-wu); } .gs-items .dot.f-qun { background: var(--f-qun); }
+.gc-sched > .dt-sub { margin: 8px 0 0; }
+@media (max-width: 640px) {
+  .gs-list { display: block; }
+  .gs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+  .gs-row > * { padding: 0; border: 0; }
+  .gs-items { flex-basis: 100%; }
+}
 /* 模擬抽卡：卡片沿用 .tile（q4 SSR 橘框、q3 SR 紫框），結義之銘用藍框 */
 .gc-sim { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
 .gc-sim .calc button { display: inline-flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 16px; line-height: 1.3; }
@@ -1629,6 +1651,8 @@ const I18N = {
     npcCollect: '屯田（每小時）', npcConquer: '攻克獎勵', npcGridNote: '品質 {q}。佔領要 {a}（深夜 {b}）。',
     npcQiangNote: '羌族部落出現 {h} 後會離開。', npcSeasonNote: '掉落照第 2 賽季的設定。', hoursN: '{n} 小時', minsN: '{n} 分鐘',
     // 抽卡機率：當期、保底、招募照遊戲卡池說明的用語；求賢令、龍紋璧、信物取自遊戲文字表（catalog 的 gacha）
+    gsTitle: '推測的卡池時程', gsNote: '限定卡池什麼時候開，遊戲資料裡沒有。這裡照當期武將、戰法的開放日期推測：卡池在那天開，開 {n} 天。實際以遊戲公告為準。',
+    gsNow: '進行中', gsDays: '{n} 天後', gsHours: '{n} 小時後', gsNone: '遊戲資料裡還沒有之後的限定卡池。',
     tabGacha: '抽卡機率', gcNote: '照遊戲卡池說明的機率和保底，算抽到目標武將、戰法，或把武將升到幾星，要抽幾次。',
     gcPool: '卡池', gcLimited: '限定卡池', gcStandard: '常駐卡池', gcTarget: '目標', gcFeatured: '當期',
     gcNow: '目前', gcGoal: '抽到', gcNone: '未擁有', gcOwn: '擁有', gcStar: '{n} 星',
@@ -1740,6 +1764,8 @@ const I18N = {
     npcFixed: '必得', npcRandom: '随机 {n} 个', npcFirst: '首次击败', npcWin: '击败奖励',
     npcCollect: '屯田（每小时）', npcConquer: '攻克奖励', npcGridNote: '品质 {q}。占领需要 {a}（深夜 {b}）。',
     npcQiangNote: '羌族部落出现 {h} 后会离开。', npcSeasonNote: '掉落按第 2 赛季的配置。', hoursN: '{n} 小时', minsN: '{n} 分钟',
+    gsTitle: '推测的卡池时程', gsNote: '限定卡池什么时候开，游戏数据里没有。这里按当期武将、战法的开放日期推测：卡池在那天开，开 {n} 天。实际以游戏公告为准。',
+    gsNow: '进行中', gsDays: '{n} 天后', gsHours: '{n} 小时后', gsNone: '游戏数据里还没有之后的限定卡池。',
     tabGacha: '抽卡概率', gcNote: '按游戏卡池说明的概率和保底，计算抽到目标武将、战法，或把武将升到几星，需要抽几次。',
     gcPool: '卡池', gcLimited: '限定卡池', gcStandard: '常驻卡池', gcTarget: '目标', gcFeatured: '当期',
     gcNow: '目前', gcGoal: '抽到', gcNone: '未拥有', gcOwn: '拥有', gcStar: '{n} 星',
@@ -1847,6 +1873,8 @@ const I18N = {
     npcFixed: 'Guaranteed', npcRandom: '{n} random', npcFirst: 'First defeat', npcWin: 'Victory rewards',
     npcCollect: 'Tuntian (per hour)', npcConquer: 'Capture rewards', npcGridNote: 'Quality {q}. Occupying takes {a} ({b} late at night).',
     npcQiangNote: 'A Qiang Tribe leaves {h} after it appears.', npcSeasonNote: 'Drops follow the Season 2 settings.', hoursN: '{n} h', minsN: '{n} min',
+    gsTitle: 'Upcoming pools (estimated)', gsNote: 'The game data doesn\'t say when limited pools open. These dates are estimated from the release dates of each pool\'s featured general and tactic: the pool opens that day and runs for {n} days. Check the in-game announcements for the actual schedule.',
+    gsNow: 'Open now', gsDays: 'In {n} days', gsHours: 'In {n} hours', gsNone: 'The game data has no upcoming limited pools yet.',
     tabGacha: 'Recruit Odds', gcNote: 'How many draws it takes to get a general or tactic, or to raise a general to a star level, using the rates and guarantees in the game\'s pool rules.',
     gcPool: 'Pool', gcLimited: 'Limited pools', gcStandard: 'Standard pools', gcTarget: 'Target', gcFeatured: 'Featured',
     gcNow: 'Now', gcGoal: 'Goal', gcNone: 'Not owned', gcOwn: 'Owned', gcStar: '{n}★',
@@ -1954,6 +1982,8 @@ const I18N = {
     npcFixed: 'Chắc chắn nhận', npcRandom: 'Ngẫu nhiên {n}', npcFirst: 'Lần đầu đánh bại', npcWin: 'Thưởng chiến thắng',
     npcCollect: 'Đồn điền (mỗi giờ)', npcConquer: 'Thưởng công chiếm', npcGridNote: 'Phẩm chất {q}. Chiếm đóng mất {a} (đêm khuya {b}).',
     npcQiangNote: 'Bộ lạc Khương Tộc rời đi sau {h} kể từ khi xuất hiện.', npcSeasonNote: 'Vật phẩm rơi theo cấu hình mùa 2.', hoursN: '{n} giờ', minsN: '{n} phút',
+    gsTitle: 'Lịch hồ thẻ (dự đoán)', gsNote: 'Dữ liệu game không có thời gian mở hồ thẻ giới hạn. Ngày ở đây được dự đoán theo ngày ra mắt của tướng và chiến pháp kỳ này: hồ thẻ mở vào ngày đó, kéo dài {n} ngày. Lịch thực tế theo thông báo trong game.',
+    gsNow: 'Đang mở', gsDays: '{n} ngày nữa', gsHours: '{n} giờ nữa', gsNone: 'Dữ liệu game chưa có hồ thẻ giới hạn tiếp theo.',
     tabGacha: 'Tỷ lệ chiêu mộ', gcNote: 'Tính số lần chiêu mộ cần để nhận tướng, chiến pháp mục tiêu, hoặc nâng tướng lên số sao mong muốn, theo tỷ lệ và bảo hiểm trong hướng dẫn hồ thẻ.',
     gcPool: 'Hồ thẻ', gcLimited: 'Hồ thẻ giới hạn', gcStandard: 'Hồ thẻ thường trú', gcTarget: 'Mục tiêu', gcFeatured: 'Kỳ này',
     gcNow: 'Hiện tại', gcGoal: 'Muốn đạt', gcNone: 'Chưa có', gcOwn: 'Sở hữu', gcStar: '{n} sao',
@@ -2816,6 +2846,28 @@ function gcPoolLabel(pl) {
   const f = pl.items.find(it => it[3] && it[0] === 'h') || pl.items.find(it => it[3]);
   return txt(pl.n) + (f ? ' · ' + gcName(f) : '');
 }
+// 推測的卡池時程（build_web.pool_schedule）：卡池在當期武將、戰法較晚的開放日期（伺服器時間）開，開 len 秒。
+// 只列進行中和之後的，照現在時間在瀏覽器裡判斷。
+function gcSchedHtml() {
+  const list = G.sched || [], now = Date.now();
+  const rows = list.map(x => ({ x, a: rvTime(x.d), b: rvTime(x.d) + x.len * 1000 })).filter(r => r.b > now);
+  const day = (d, plus) => new Date(Date.UTC(d[0], d[1] - 1, d[2] + plus)).toLocaleDateString(LOCALE[lang] || 'en-US',
+    { month: 'numeric', day: 'numeric', weekday: 'short', timeZone: 'UTC' });
+  const tz = (C.revealTz ?? 8) * 3600e3, today = Math.floor((now + tz) / 86400e3);
+  const when = (r) => {
+    if (r.a <= now) return `<span class="gs-st now">${esc(t('gsNow'))}</span>`;
+    const left = r.a - now, days = Math.floor((r.a + tz) / 86400e3) - today;
+    const s = left < 864e5 ? t('gsHours', { n: Math.max(1, Math.ceil(left / 36e5)) }) : t('gsDays', { n: days });
+    return `<span class="gs-st">${esc(s)}</span>`;
+  };
+  const btn = (kind, x) => x ? `<button type="button" class="tag" data-info="${kind}:${x.id}">${kind === 'hero' ? `<i class="dot f-${esc(x.f)}"></i>` : ''}${esc(nm(x) + (kind === 'hero' && x.em ? ' · ' + emName(x) : ''))}</button>` : '';
+  const lenDays = list.length ? Math.round(list[0].len / 86400) : 3;
+  const body = rows.length ? '<div class="gs-list">' + rows.map(r => `<div class="gs-row${r.a <= now ? ' on' : ''}">
+      <span class="gs-date">${esc(day(r.x.d, 0))} – ${esc(day(r.x.d, Math.round(r.x.len / 86400) - 1))}</span>${when(r)}
+      <span class="gs-pool">${esc(txt(r.x.n))}</span><span class="gs-items">${btn('hero', H[r.x.h])}${btn('tac', T[r.x.t])}</span></div>`).join('') + '</div>'
+    : `<p class="dt-sub">${esc(t('gsNone'))}</p>`;
+  return `<div class="gc-sched"><h3>${esc(t('gsTitle'))}</h3>${body}<p class="dt-sub">${esc(t('gsNote', { n: lenDays }))}</p></div>`;
+}
 function renderGacha() {
   if (!G) return;
   const s = state.gacha, pl = gcPool(), items = gcItems(pl);
@@ -2828,6 +2880,7 @@ function renderGacha() {
   const poolOpts = (std) => G.pools.filter(x => x.std === std).map(x => opt(x.id, gcPoolLabel(x), x.id === pl.id)).join('');
   const wf = (G.pools.find(x => x.wf) || {}).wf;
   let html = `<div class="data-head"><h2>${esc(t('tabGacha'))}</h2><div class="dt-sub">${esc(t('gcNote'))}</div></div>
+    ${gcSchedHtml()}
     <div class="calc-card gc-card">
       <div class="calc">${lbl('gcPool', `<select data-gc="pool"><optgroup label="${esc(t('gcLimited'))}">${poolOpts(0)}</optgroup><optgroup label="${esc(t('gcStandard'))}">${poolOpts(1)}</optgroup></select>`)}
         ${lbl('gcTarget', `<select data-gc="tgt">${items.map(x => opt(x[0] + x[1], gcName(x) + (x[3] ? ' · ' + t('gcFeatured') : '') + ' · ' + gcPct(x[2]), x === it)).join('')}</select>`)}</div>`;
