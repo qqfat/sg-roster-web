@@ -2412,11 +2412,12 @@ function choose(id) {
 }
 
 // ---------- 載入、分享 ----------
+// 分享字串改了：換掉網址的 r、t，分頁和詳細資料照舊
 function setHash() {
-  const parts = [];
-  if (state.view) parts.push('r=' + state.view.code);
-  if (state.teamsCode) parts.push('t=' + state.teamsCode);
-  history.replaceState(null, '', parts.length ? '#' + parts.join('&') : location.pathname);
+  const o = hashParts();
+  o.r = state.view ? state.view.code : '';
+  o.t = state.teamsCode || '';
+  writeHash(o, 'replace');
 }
 
 async function loadCode(text) {
@@ -3129,14 +3130,17 @@ function renderStratDyn() {
 const TABS = [...document.querySelectorAll('.tabs [role=tab]')];
 const modeOf = (tab) => TABS.find(b => b.dataset.tab === tab).dataset.mode;
 const lastTab = { share: 'heroes', data: 'dheroes' };
-function showTab(name) {
-  const mode = modeOf(name);
-  lastTab[mode] = name;
+let curTab = null;
+// nav：'push' 是使用者切的（算一頁），null 是照網址切的（上一頁、開啟時），不動網址
+function showTab(name, nav = 'push') {
+  const mode = modeOf(name), prev = curTab;
+  lastTab[mode] = curTab = name;
   for (const b of document.querySelectorAll('.modes [role=tab]')) b.setAttribute('aria-selected', b.dataset.mode === mode);
   for (const b of TABS) { b.setAttribute('aria-selected', b.dataset.tab === name); b.hidden = b.dataset.mode !== mode; }
   for (const b of TABS) $('tab-' + b.dataset.tab).hidden = b.dataset.tab !== name;
   // 遊戲資料跟分享字串無關，把字串框和說明收起來
   for (const el of document.querySelectorAll('.share')) el.hidden = mode !== 'share';
+  if (nav) navSync(name !== prev ? 'push' : 'replace');
 }
 const showMode = (mode) => showTab(lastTab[mode]);
 
@@ -3290,14 +3294,71 @@ function renderDetail() {
   $('detailBody').innerHTML = html;
   updateDetail();
 }
-function openDetail(kind, id) {
+function openDetail(kind, id, nav = 'push') {
+  const wasOpen = $('detail').open;
   const own = ownedOf(kind, id);
   // 武將自帶戰法的等級沒有讀到，先用滿級；星級用武將的星級
   detailState = { kind, id, lv: kind === 'tac' && own ? own.level : 20, star: own ? Math.min(own.stars, 5) : 0,
                   hlv: kind === 'hero' && own ? Math.min(Math.max(own.level, 1), 100) : 100 };
   renderDetail();
   if (!$('detail').open) $('detail').showModal();
+  if (nav) navSync(wasOpen ? 'replace' : 'push');   // 視窗裡點別的武將、戰法只換網址
 }
+
+// ---------- 網址：分頁、詳細資料 ----------
+// # 後面：r = 持有字串、t = 配隊字串（分享用），p = 分頁，d = 詳細資料（hero:編號、tac:編號、sk:編號）。
+// 複製網址列給別人，打開就是同一個分頁、同一個詳細資料。
+// 切分頁、開詳細資料各算一頁（pushState）：上一頁回到前一個分頁、關掉視窗。開視窗時推的那一頁標 sgd，
+// 關視窗時才按上一頁；直接用網址開的視窗前面沒有這個網站的頁，關掉時只把 d 拿掉，不然會離開網站。
+let navReady = false, backQueue = null, popClosing = false;
+function hashParts() {
+  const o = {};
+  for (const s of decodeURIComponent(location.hash.slice(1)).split('&')) {
+    const m = /^([a-z])=(.+)$/.exec(s);
+    if (m) o[m[1]] = m[2];
+  }
+  return o;
+}
+function writeHash(o, mode, st) {
+  const parts = ['r', 't', 'p', 'd'].filter(k => o[k]).map(k => k + '=' + o[k]);
+  const url = parts.length ? '#' + parts.join('&') : location.pathname + location.search;
+  if (mode === 'push') history.pushState(st || null, '', url);
+  else history.replaceState(st === undefined ? history.state : st, '', url);
+}
+function navSync(mode) {
+  if (!navReady) return;
+  if (backQueue) { backQueue.push(() => navSync(mode)); return; }   // 關視窗的上一頁還沒完成，等它完成再改網址
+  const o = hashParts(), open = $('detail').open && detailState;
+  o.p = curTab || '';
+  o.d = open ? detailState.kind + ':' + detailState.id : '';
+  const pushDetail = mode === 'push' && open && o.d !== hashParts().d;
+  writeHash(o, mode, mode === 'push' ? (pushDetail ? { sgd: 1 } : null) : undefined);
+}
+function parseD(s) {
+  const m = /^(hero|tac|sk):(\d+)$/.exec(s || '');
+  if (!m) return null;
+  const id = +m[2], x = m[1] === 'hero' ? H[id] : m[1] === 'tac' ? T[id] : C.skills[id];
+  return x ? [m[1], id] : null;
+}
+const validTab = (p) => TABS.some(b => b.dataset.tab === p);
+// 上一頁、下一頁：照網址切分頁、開關詳細資料
+function applyHash() {
+  const o = hashParts();
+  if (validTab(o.p) && o.p !== curTab) showTab(o.p, null);
+  const d = parseD(o.d);
+  if (d) { if (!$('detail').open || detailState.kind !== d[0] || detailState.id !== d[1]) openDetail(d[0], d[1], null); }
+  else if ($('detail').open) { popClosing = true; $('detail').close(); }
+}
+window.addEventListener('popstate', () => {
+  if (backQueue) { const q = backQueue; backQueue = null; q.forEach(f => f()); return; }
+  applyHash();
+});
+$('detail').addEventListener('close', () => {
+  if (popClosing) { popClosing = false; return; }
+  if (!navReady) return;
+  if (history.state && history.state.sgd) { backQueue = []; history.back(); }
+  else navSync('replace');
+});
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-info]');
   if (!b) return;
@@ -3654,18 +3715,24 @@ if (!('DecompressionStream' in window) || !('CompressionStream' in window)) $('o
   const mine = load(MINE_KEY);
   if (mine) { try { state.mine = await rosterFrom(mine); } catch (e) {} }
   try { const s = JSON.parse(load(TEAMS_KEY) || 'null'); if (s && s.teams) { state.teams = s.teams; state.title = s.title || ''; } } catch (e) {}
-  const hash = decodeURIComponent(location.hash.slice(1));
+  const hash = decodeURIComponent(location.hash.slice(1)), nav = hashParts();
+  const codeText = hash.split('&').filter(s => !/^[pd]=/.test(s)).join('&');   // p、d 是分頁和詳細資料，不是字串
   let did = null;
-  if (hash) {
-    try { did = await loadCode(hash); seasonWarning(); }
+  if (codeText) {
+    try { did = await loadCode(codeText); seasonWarning(); setHash(); }
     catch (e) { status(errKey(e), null, true, 'hashFail'); }
   }
   if (!state.view && state.mine) state.view = state.mine;
   $('help').open = !state.view;            // 還沒有任何字串時，先把使用說明打開
   renderAll();
   // 網址帶字串（別人分享的）就看分享區；不然一律先開遊戲資料
-  if (did) showTab(did === 'teams' ? 'teams' : 'heroes');
-  else showMode('data');
+  if (validTab(nav.p)) showTab(nav.p, null);
+  else if (did) showTab(did === 'teams' ? 'teams' : 'heroes', null);
+  else showTab(lastTab.data, null);
+  const d = parseD(nav.d);
+  if (d) openDetail(d[0], d[1], null);
+  navReady = true;
+  navSync('replace');
   // 第一次來（還沒選過語言）：先請使用者選語言，依瀏覽器猜的那個標成預設
   if (!load(LANG_KEY)) {
     $('langPickBtns').innerHTML = LANGS.map(([v, label]) =>
