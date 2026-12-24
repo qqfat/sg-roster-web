@@ -3252,7 +3252,7 @@ function tacSources(x) {
   const pn = (i) => { const n = C.tpools[i]; return n[lang] || n['zh-Hans']; };
   const pl = x.pl || [];
   const feat = pl.filter(p => p.length > 1), rest = pl.filter(p => p.length === 1);
-  const heroBtn = (h) => `<button type="button" class="tag" data-info="hero:${h.id}"><i class="dot f-${esc(h.f)}"></i>${esc(nm(h))}</button>`;
+  const heroBtn = (h) => `<button type="button" class="tag" data-info="hero:${h.id}"><i class="dot f-${esc(h.f)}"></i>${esc(nm(h) + (h.em ? ' · ' + emName(h) : ''))}</button>`;
   let html = feat.map(([i, ...hs]) => `<div class="pool-feat"><span class="tag">${esc(pn(i))}<b>${esc(t('gcFeatured'))}</b></span>
     <span class="dt-sub">${esc(t('featHero'))}</span>${hs.map(id => H[id]).filter(Boolean).map(heroBtn).join('')}</div>`).join('');
   if (rest.length) html += `<div class="chips">${rest.map(([i]) => `<span class="tag">${esc(pn(i))}</span>`).join('')}</div>`;
